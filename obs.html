@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clarion · OBS</title>
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}#tela{position:fixed;inset:0}</style>
+</head>
+<body>
+<div id="tela"></div>
+<script src="supabase.min.js"></script>
+<script src="tela.js"></script>
+<script>
+// Fonte de navegador para o OBS/vMix: 1920x1080, fundo transparente.
+// Mostra só letras e versículos (sem fundo e sem mídias), numa faixa embaixo.
+(function(){
+  const T = ClarionTela, sala = T.salaDaPagina();
+  const tela = T.montar(document.getElementById('tela'), 'obs');
+  let est = null;
+  const lig = T.ligar({ sala, papel: 'obs', aoReceber(m){
+    if (m.t === 'estado' && m.estado && (!est || (m.estado.seq || 0) >= (est.seq || 0))){ est = m.estado; tela.aplicar(est); }
+    else if (m.t === 'recarregar') setTimeout(() => location.reload(), 600);
+  }});
+  const oi = () => lig.enviar({ t: 'oi', papel: 'obs' }); oi(); setInterval(oi, 8000);
+  window.addEventListener('resize', () => tela.reajustar());
+})();
+</script>
+</body>
+</html>

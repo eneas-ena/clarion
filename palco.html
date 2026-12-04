@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Clarion · Palco</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05070d;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;container-type:size}
+header{display:flex;align-items:center;gap:3cqw;padding:1.6cqh 3cqw;border-bottom:1px solid #ffffff14}
+#titulo{flex:1;font-weight:700;font-size:3.2cqh;color:#9fb0d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cron{font-weight:800;font-size:5cqh;font-variant-numeric:tabular-nums;padding:.4cqh 1.4cqw;border-radius:1cqh;background:#ffffff10}
+#cron.alerta{background:#c0392b}
+#hora{font-weight:800;font-size:6cqh;font-variant-numeric:tabular-nums;color:#2ec4b6}
+#atual{display:flex;align-items:center;justify-content:center;padding:2cqh 4cqw;text-align:center}
+#atual div{white-space:pre-line;font-weight:800;font-size:var(--t,8cqh);line-height:1.22}
+#atual.vazio div{color:#ffffff40;font-weight:600}
+#atual.preto div{color:#ff8b7f}
+footer{border-top:1px solid #ffffff14;padding:1.6cqh 4cqw 2.2cqh;min-height:16cqh}
+footer small{display:block;font-size:2.4cqh;color:#7f8db0;font-weight:700;letter-spacing:.1em;margin-bottom:.6cqh}
+#prox{white-space:pre-line;font-size:3.8cqh;color:#c3cde4;font-weight:600;max-height:12cqh;overflow:hidden}
+#aviso{position:fixed;left:3cqw;right:3cqw;top:12cqh;z-index:5;background:#f4c542;color:#111;font-weight:800;font-size:6cqh;padding:2.4cqh 3cqw;border-radius:2cqh;text-align:center;box-shadow:0 2cqh 6cqh #0008;display:none;animation:pisca 1.6s ease-in-out infinite}
+@keyframes pisca{50%{box-shadow:0 0 0 1.2cqh #f4c54266}}
+#ver{position:fixed;right:1.2cqw;bottom:.6cqh;font-size:1.6cqh;color:#ffffff30}
+#cheia{position:fixed;left:50%;bottom:2cqh;transform:translateX(-50%);z-index:9;background:#ffffff1a;border:1px solid #ffffff30;border-radius:30px;padding:10px 18px;cursor:pointer;font-size:14px;font-weight:700;color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div id="titulo">Clarion · Palco</div><div id="cron" hidden></div><div id="hora">--:--</div></header>
+  <main id="atual" class="vazio"><div>Aguardando o operador…</div></main>
+  <footer><small>PRÓXIMO</small><div id="prox">—</div></footer>
+</div>
+<div id="aviso"></div>
+<div id="ver"></div>
+<button id="cheia">⛶ Tela cheia</button>
+<script src="supabase.min.js"></script>
+<script src="tela.js"></script>
+<script>
+(function(){
+  const T = ClarionTela, sala = T.salaDaPagina(); T.semZoom();
+  const $ = id => document.getElementById(id);
+  let est = null;
+  try { est = JSON.parse(localStorage.getItem('lc.palco.ultimo') || 'null'); } catch {}
+  function pintar(){
+    const a = est && est.atual, s = a && a.slides ? a.slides[a.idx] : null;
+    $('titulo').textContent = a ? (a.titulo || '') + (a.slides && a.slides.length > 1 ? `  ·  ${a.idx + 1}/${a.slides.length}` : '') : 'Clarion · Palco';
+    const el = $('atual'), d = el.firstElementChild;
+    el.className = '';
+    if (est && est.blackout){ el.className = 'preto'; d.textContent = '■ TELA PRETA'; }
+    else if (!s){ el.className = 'vazio'; d.textContent = 'Nada no telão'; }
+    else if (s.tipo === 'midia'){ d.textContent = '▶ ' + (s.midia && s.midia.nome || 'Mídia'); }
+    else d.textContent = s.texto + (s.rodape ? '\n— ' + s.rodape : '');
+    const n = (d.textContent || '').length; d.style.setProperty('--t', n > 260 ? '5cqh' : n > 160 ? '6.4cqh' : '8cqh');
+    $('prox').textContent = est && est.proximo ? est.proximo : '—';
+    const av = est && est.aviso && est.aviso.texto; $('aviso').style.display = av ? 'block' : 'none'; $('aviso').textContent = av || '';
+  }
+  pintar();
+  function relogio(){
+    const d = new Date(); $('hora').textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const c = est && est.cron, el = $('cron');
+    if (!c){ el.hidden = true; return; }
+    el.hidden = false;
+    let s, alerta = false;
+    if (c.alvo){ s = Math.round((c.alvo - Date.now()) / 1000); alerta = s <= 60; s = Math.abs(s); el.textContent = (c.alvo < Date.now() ? '+' : '') + fmt(s); }
+    else { s = Math.round((Date.now() - c.inicio) / 1000); el.textContent = fmt(s); }
+    el.classList.toggle('alerta', alerta);
+  }
+  const fmt = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  setInterval(relogio, 500); relogio();
+  function st(s){ $('ver').textContent = 'v' + T.VERSAO + (sala ? ' · sala ' + sala + (s === 'ok' ? '' : ' · conectando…') : ''); }
+  st('off');
+  const lig = T.ligar({ sala, papel: 'palco', aoStatus: st, aoReceber(m){
+    if (m.t === 'estado' && m.estado && (!est || (m.estado.seq || 0) >= (est.seq || 0))){ est = m.estado; pintar(); try { localStorage.setItem('lc.palco.ultimo', JSON.stringify(est)); } catch {} }
+    else if (m.t === 'recarregar') setTimeout(() => location.reload(), 600);
+  }});
+  const oi = () => lig.enviar({ t: 'oi', papel: 'palco' }); oi(); setInterval(oi, 8000);
+  $('cheia').onclick = () => { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); $('cheia').remove(); };
+})();
+</script>
+</body>
+</html>

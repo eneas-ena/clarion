@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Clarion</title>
+<meta name="theme-color" content="#0a0f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--r:16px;--ac1:#2ec4b6;--ac2:#7b4fe0;--ouro:#C9A227;--perigo:#e0544b;--ok:#2fbf71;--grad:linear-gradient(135deg,var(--ac1),var(--ac2))}
+html[data-tema=escuro]{--bg:#070b17;--fundo:radial-gradient(70% 60% at 85% 0%,#2a1d5c55,transparent 70%),radial-gradient(60% 60% at 0% 100%,#0f4c5c44,transparent 70%),#070b17;
+  --painel:rgba(18,25,46,.78);--painel2:rgba(255,255,255,.045);--painel3:rgba(255,255,255,.08);--borda:rgba(255,255,255,.08);--txt:#e8ecf7;--sub:#8e9abb;--sombra:0 18px 50px rgba(0,0,0,.45);--campo:#0d1428}
+html[data-tema=claro]{--bg:#eef1f8;--fundo:radial-gradient(70% 60% at 85% 0%,#7b4fe022,transparent 70%),radial-gradient(60% 60% at 0% 100%,#2ec4b622,transparent 70%),#eef1f8;
+  --painel:rgba(255,255,255,.86);--painel2:rgba(15,27,51,.04);--painel3:rgba(15,27,51,.08);--borda:rgba(15,27,51,.1);--txt:#16213d;--sub:#5d6886;--sombra:0 14px 40px rgba(20,30,60,.12);--campo:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;touch-action:manipulation}
+body{background:var(--fundo);background-attachment:fixed;color:var(--txt);font:14px/1.4 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--painel3);border-radius:8px}
+.painel{background:var(--painel);border:1px solid var(--borda);border-radius:var(--r);box-shadow:var(--sombra);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+/* ---------- topo ---------- */
+#topo{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));margin:10px 10px 0}
+.logo{display:flex;align-items:center;gap:9px;font:700 19px Cinzel,Georgia,serif;letter-spacing:1.5px;color:var(--ouro);white-space:nowrap;padding-right:6px}
+.logo img{width:30px;height:30px;border-radius:9px}
+#abas{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+#abas::-webkit-scrollbar{display:none}
+#abas button{border:0;background:transparent;padding:9px 15px;border-radius:11px;color:var(--sub);font-weight:600;white-space:nowrap}
+#abas button.on{background:var(--painel3);color:var(--txt)}
+#abas button:hover{color:var(--txt)}
+.dir{display:flex;align-items:center;gap:6px}
+.ico{border:0;background:var(--painel2);width:36px;height:36px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:var(--txt)}
+.ico:hover{background:var(--painel3)}
+.versao{font-size:11px;color:var(--sub);padding:0 4px;white-space:nowrap}
+.sala{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);padding:7px 10px;border-radius:10px;background:var(--painel2);white-space:nowrap;border:0}
+.pt{width:8px;height:8px;border-radius:50%;background:#777;flex:none}
+.pt.ok{background:var(--ok);box-shadow:0 0 0 3px #2fbf7133}.pt.erro{background:var(--perigo)}.pt.pend{background:#f0b429}
+#menuLista{display:none}
+/* ---------- grade ---------- */
+#grade{display:grid;grid-template-columns:290px minmax(0,1fr) 400px;gap:10px;padding:10px;height:calc(100% - 66px - env(safe-area-inset-top))}
+#col1,#col2,#col3{min-height:0;display:flex;flex-direction:column}
+.cab{display:flex;align-items:center;gap:8px;padding:14px 16px 10px}
+.cab h2{margin:0;font-size:19px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cab h2 small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin-top:2px}
+.rolar{overflow-y:auto;min-height:0;flex:1;padding:0 12px 12px}
+.bt{border:1px solid var(--borda);background:var(--painel2);padding:8px 13px;border-radius:11px;font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.bt:hover{background:var(--painel3)}
+.bt.pri{background:var(--grad);border:0;color:#fff}
+.bt.pri:hover{filter:brightness(1.08)}
+.bt.perigo{color:var(--perigo)}
+.bt.on{background:var(--grad);color:#fff;border-color:transparent}
+.bt:disabled{opacity:.45;cursor:default}
+.campo,select.campo,textarea.campo{width:100%;background:var(--campo);border:1px solid var(--borda);border-radius:11px;padding:10px 12px;outline:none}
+.campo:focus{border-color:var(--ac1);box-shadow:0 0 0 3px #2ec4b622}
+textarea.campo{resize:vertical;min-height:90px;line-height:1.5}
+.busca{position:relative;margin:0 12px 10px}
+.busca input{padding-left:36px}
+.busca::before{content:'⌕';position:absolute;left:12px;top:50%;transform:translateY(-52%);font-size:19px;color:var(--sub)}
+.lin{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rot{font-size:12px;color:var(--sub);font-weight:600;margin:12px 0 6px;display:block}
+.vazio{color:var(--sub);text-align:center;padding:30px 16px;font-size:13px}
+.vazio b{display:block;color:var(--txt);font-size:15px;margin-bottom:6px}
+/* listas */
+.item{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:13px;cursor:pointer;border:1px solid transparent;margin-bottom:4px}
+.item:hover{background:var(--painel2)}
+.item.sel{background:var(--painel3);border-color:var(--borda)}
+.item.vivo{border-color:var(--ac1);box-shadow:inset 3px 0 0 var(--ac1)}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .tx small{color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.item .mini{width:46px;height:30px;border-radius:7px;background:var(--painel3);flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;background-size:cover;background-position:center}
+.item .acoes{display:flex;gap:2px;opacity:.0;transition:opacity .15s}
+.item:hover .acoes,.item.sel .acoes{opacity:1}
+.item .acoes button{border:0;background:transparent;color:var(--sub);width:26px;height:26px;border-radius:8px}
+.item .acoes button:hover{background:var(--painel3);color:var(--txt)}
+.tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;background:#2ec4b622;color:#2ec4b6;font-weight:600}
+.tag:nth-child(2n){background:#7b4fe022;color:#a98bff}
+.tag:nth-child(3n){background:#c9a22722;color:#d8b443}
+/* slides */
+#slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sl{position:relative;padding:12px 14px 14px;border-radius:14px;background:var(--painel2);border:1.5px solid var(--borda);cursor:pointer;min-height:96px;white-space:pre-line;font-size:13.5px;line-height:1.45;transition:transform .08s}
+.sl:hover{border-color:var(--sub)}
+.sl:active{transform:scale(.985)}
+.sl .r{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--sub);margin-bottom:6px;letter-spacing:.03em;text-transform:uppercase}
+.sl.vivo{border-color:transparent;background:linear-gradient(var(--painel),var(--painel)) padding-box,var(--grad) border-box;box-shadow:0 0 0 3px #2ec4b61f}
+.sl.vivo .r::after{content:'● NO TELÃO';color:var(--ac1)}
+.sl .th{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000 center/cover;margin-top:4px}
+.sl.coro{background:linear-gradient(135deg,#7b4fe014,#2ec4b60f)}
+/* ao vivo */
+#col3 .cab .pt{width:10px;height:10px}
+.tela169{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+#vivoBox{padding:0 14px}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ctrl .bt{justify-content:center;padding:14px;font-size:15px;border-radius:13px}
+.ctrl3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.ctrl3 .bt{justify-content:center;font-size:12.5px;padding:10px 6px}
+.ctrl3 .bt.preto.on{background:#000;color:#fff;border-color:#fff4}
+#vid{display:none;margin-top:10px;padding:10px;border-radius:12px;background:var(--painel2)}
+#vid.on{display:block}
+#vid input[type=range]{width:100%}
+.prox{margin:12px 14px 0;padding:10px 12px;border-radius:12px;background:var(--painel2);font-size:12.5px;white-space:pre-line;max-height:92px;overflow:hidden;color:var(--sub)}
+.prox b{display:block;font-size:11px;letter-spacing:.08em;margin-bottom:4px;color:var(--txt)}
+.saidas{margin:auto 14px 14px;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.saidas .lin .bt{flex:1;justify-content:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:20px;background:var(--painel2);color:var(--sub)}
+/* bíblia */
+.livros{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.livros button,.caps button{border:0;background:var(--painel2);border-radius:8px;padding:7px 2px;font-size:12px;font-weight:600}
+.livros button:hover,.caps button:hover{background:var(--painel3)}
+.livros button.nt{color:#a98bff}
+.livros button.on,.caps button.on{background:var(--grad);color:#fff}
+.caps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.sl.fora{opacity:.5}
+/* mídia */
+.gmid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gmid .m{position:relative;aspect-ratio:16/10;border-radius:11px;background:#111 center/cover;cursor:pointer;border:2px solid transparent;overflow:hidden}
+.gmid .m.sel{border-color:var(--ac1)}
+.gmid .m span{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 5px;font-size:11px;color:#fff;background:linear-gradient(transparent,#000c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmid .m i{position:absolute;top:5px;right:6px;font-style:normal;font-size:11px;background:#000a;color:#fff;border-radius:6px;padding:1px 6px}
+/* temas */
+#editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:0 14px 14px;min-height:0;flex:1}
+#editor .esq{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto}
+#editor .ctl{overflow-y:auto;min-height:0;padding-right:4px}
+.gfun{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gfun .f{aspect-ratio:16/10;border-radius:10px;cursor:pointer;border:2px solid transparent;position:relative;overflow:hidden;background-size:cover!important;background-position:center!important}
+.gfun .f.on{border-color:var(--ac1);box-shadow:0 0 0 3px #2ec4b633}
+.gfun .f span{position:absolute;left:6px;bottom:4px;font-size:10.5px;color:#fff;font-weight:600;text-shadow:0 1px 3px #000}
+.seg{display:inline-flex;background:var(--painel2);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;color:var(--sub)}
+.seg button.on{background:var(--painel3);color:var(--txt)}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:13px}
+.sw{position:relative;width:40px;height:23px;border-radius:20px;background:var(--painel3);border:0;flex:none;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px #0005}
+.sw.on{background:var(--ac1)}.sw.on::after{left:20px}
+input[type=range]{accent-color:var(--ac1)}
+input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-radius:8px;background:none;padding:2px}
+/* modal e avisos */
+#modal{position:fixed;inset:0;z-index:50;background:rgba(3,6,16,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+#modal.on{display:flex}
+#modal .caixa{width:100%;max-width:620px;max-height:92vh;display:flex;flex-direction:column}
+#modal .caixa.larga{max-width:860px}
+#modal .corpo{padding:0 18px 16px;overflow-y:auto}
+#modal .pe{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid var(--borda)}
+#toasts{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{pointer-events:auto;background:#121a31;color:#fff;border:1px solid #2ec4b655;border-radius:13px;padding:11px 15px;font-size:13.5px;box-shadow:0 10px 30px #0007;display:flex;align-items:center;gap:12px;max-width:min(560px,92vw)}
+.toast button{border:0;background:var(--grad);color:#fff;border-radius:9px;padding:7px 12px;font-weight:700}
+#login{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#16233F,#0B1426)}
+#login.on{display:flex}
+#login form{background:#FFFDF6;color:#1B2438;border-radius:18px;padding:26px 22px;width:100%;max-width:360px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#login h1{font:700 22px Cinzel,Georgia,serif;text-align:center;color:#16233F;margin:0 0 4px;letter-spacing:1px}
+#login p{font-size:13px;text-align:center;color:#6B6658;margin:0 0 16px}
+#login label{display:block;font-size:12px;color:#6B6658;margin:10px 0 5px;font-weight:600}
+#login input{width:100%;border:1px solid #E1DACB;border-radius:10px;padding:12px;font-size:16px;background:#fff;color:#1B2438}
+#login button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:11px;background:#16233F;color:#fff;font-size:15px;font-weight:700}
+#login .erro{color:#B2452F;font-size:13px;text-align:center;min-height:18px;margin-top:10px}
+#login .ver{font-size:11px;text-align:center;color:#9A9384;margin-top:6px}
+.kbd{font-size:11px;color:var(--sub)}
+/* ---------- telas menores (iPad em pé, celular) ---------- */
+@media (max-width:1250px){ #grade{grid-template-columns:260px minmax(0,1fr) 340px} #editor{grid-template-columns:1fr} }
+@media (max-width:980px){
+  body{overflow:auto}
+  #grade{display:flex;flex-direction:column;height:auto}
+  #col3{order:-1}
+  #col1{display:none;max-height:70vh}
+  body.lista #col1{display:flex}
+  body.lista #col2{display:none}
+  #col2{min-height:50vh}
+  #menuLista{display:inline-flex}
+  .versao,.sala span.tx{display:none}
+  .saidas{margin-top:12px}
+  #topo{flex-wrap:wrap}
+  #abas{order:3;flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<header id="topo" class="painel">
+  <button class="ico" id="menuLista" title="Lista">☰</button>
+  <div class="logo"><img src="icon-192.png" alt="">CLARION</div>
+  <nav id="abas">
+    <button data-aba="culto">Culto</button>
+    <button data-aba="letras">Letras</button>
+    <button data-aba="biblia">Bíblia</button>
+    <button data-aba="midia">Mídia</button>
+    <button data-aba="temas">Temas</button>
+    <button data-aba="avisos">Avisos</button>
+  </nav>
+  <div class="dir">
+    <button class="sala" id="bSala" title="Sala que liga os aparelhos"><span class="pt" id="ptSala"></span><span class="tx" id="txSala">sala —</span></button>
+    <button class="ico" id="bSync" title="Sincronizar"><span class="pt" id="ptSync"></span></button>
+    <button class="ico" id="bTema" title="Modo claro/escuro">☾</button>
+    <button class="ico" id="bAtualizar" title="Atualizar o app">⟳</button>
+    <span class="versao" data-versao></span>
+    <button class="ico" id="bAjustes" title="Ajustes">⚙</button>
+  </div>
+</header>
+
+<main id="grade">
+  <aside id="col1" class="painel"></aside>
+  <section id="col2" class="painel"></section>
+  <section id="col3" class="painel">
+    <div class="cab"><span class="pt ok" id="ptVivo"></span><h2 id="vivoTit">Ao vivo<small id="vivoSub">Nada no telão</small></h2></div>
+    <div id="vivoBox">
+      <div class="tela169" id="prevVivo"></div>
+      <div class="ctrl"><button class="bt" id="bAnt">◀ Anterior</button><button class="bt pri" id="bProx">Próximo ▶</button></div>
+      <div class="ctrl3"><button class="bt preto" id="bPreto" title="Tecla B">■ Tela preta</button><button class="bt" id="bLimpo" title="Tecla C">◌ Só o fundo</button><button class="bt" id="bTirar" title="Tira o item do telão">✕ Tirar</button></div>
+      <div id="vid">
+        <div class="lin"><button class="bt" id="vPlay">❚❚ Pausar</button><button class="bt" id="vIni">⟲ Do início</button><span class="kbd" id="vTempo" style="margin-left:auto">0:00</span></div>
+        <input type="range" id="vPos" min="0" max="1000" value="0" style="margin-top:8px">
+        <div class="lin" style="margin-top:4px"><span class="kbd">Volume</span><input type="range" id="vVol" min="0" max="100" value="100" style="flex:1"></div>
+      </div>
+    </div>
+    <div class="prox" id="proxBox"><b>PRÓXIMO</b><span id="proxTx">—</span></div>
+    <div class="saidas">
+      <div class="chips" id="chips"></div>
+      <div class="lin"><button class="bt pri" id="bTelao">🖥 Abrir telão</button><button class="bt" id="bPalco">🎤 Palco</button><button class="bt" id="bObs">⧉ Link OBS</button></div>
+      <span class="kbd">Teclado: → ou espaço avança · ← volta · B tela preta · C só o fundo</span>
+    </div>
+  </section>
+</main>
+
+<div id="modal"><div class="caixa painel"></div></div>
+<div id="toasts"></div>
+<div id="login"><form id="fLogin" autocomplete="on">
+  <h1>CLARION</h1><p>Projeção de letras, Bíblia e mídias</p>
+  <label>E-mail</label><input type="email" id="lgEmail" autocomplete="username" required>
+  <label>Senha</label><input type="password" id="lgSenha" autocomplete="current-password" required>
+  <button type="submit" id="lgBtn">Entrar</button><div class="erro" id="lgErro"></div><div class="ver" data-versao></div>
+</form></div>
+
+<script src="supabase.min.js"></script>
+<script src="fflate.min.js"></script>
+<script src="biblia.js"></script>
+<script src="tela.js"></script>
+<script>
+'use strict';
+const VERSAO = '0.1.0';
+const T = ClarionTela;
+const SUPA_URL = T.SUPA_URL, SUPA_KEY = T.SUPA_KEY;
+
+/* ===================== utilidades ===================== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lerLS = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const gravarLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn(e); } };
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2));
+const semAc = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const agora = () => new Date().toISOString();
+function aviso(msg, ms = 3200, acao){
+  const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = `<span>${esc(msg)}</span>`;
+  if (acao){ const b = document.createElement('button'); b.textContent = acao.rotulo; b.onclick = () => { acao.fazer(); d.remove(); }; d.appendChild(b); }
+  $('#toasts').appendChild(d); if (ms) setTimeout(() => d.remove(), ms); return d;
+}
+T.semZoom();
+
+/* ===================== dados (no aparelho + nuvem) ===================== */
+let ITENS = lerLS('lc.itens', {});
+const salvarItens = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => gravarLS('lc.itens', ITENS), 250); }; })();
+const lista = tipo => Object.values(ITENS).filter(r => r.tipo === tipo && !r.apagado);
+function gravar(r){ r._p = (r._p || 0) + 1; ITENS[r.id] = r; salvarItens(); agendarSync(); return r; }
+function novo(tipo, dados, id){ return gravar({ id: id || uuid(), tipo, dados }); }
+function apagarItem(id){ const r = ITENS[id]; if (r){ r.apagado = true; gravar(r); } }
+
+const CFG_PADRAO = { sala: '', linhas: 4, versPorSlide: 1, temaLetras: 'tema-aurora', temaBiblia: 'tema-escritura', temaTexto: 'tema-classico', sigla: '' };
+const cfg = () => Object.assign({}, CFG_PADRAO, ITENS.config && ITENS.config.dados);
+function mudarCfg(p){ const r = ITENS.config || { id: 'config', tipo: 'config', dados: {} }; r.dados = Object.assign({}, r.dados, p); gravar(r); }
+// configurações só deste aparelho
+const LOCAL = Object.assign({ aparelho: /iPad|iPhone/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'iPad/iPhone' : /Windows/.test(navigator.userAgent) ? 'PC Windows' : /Mac/.test(navigator.userAgent) ? 'Mac' : 'Este aparelho', sigla: '' }, lerLS('lc.local', {}));
+const gravarLocal = p => { Object.assign(LOCAL, p); gravarLS('lc.local', LOCAL); };
+
+function temasIniciais(){
+  const base = T.TEMA_PADRAO;
+  const iniciais = {
+    'tema-aurora':    Object.assign({}, base, { nome: 'Aurora · Letras', fonte: 'Montserrat', peso: 700, fundo: { tipo: 'aurora' }, rodape: false }),
+    'tema-escritura': Object.assign({}, base, { nome: 'Escritura · Bíblia', fonte: 'Lora', peso: 600, tam: 6, alinh: 'left', fundo: { tipo: 'noite' }, rodape: true, caixa: false, escurecer: .1 }),
+    'tema-classico':  Object.assign({}, base, { nome: 'Clássico · Textos', fonte: 'Inter', peso: 700, tam: 6.4, fundo: { tipo: 'vinho' }, rodape: true }),
+    'tema-cosmos':    Object.assign({}, base, { nome: 'Cosmos', fonte: 'Poppins', peso: 700, fundo: { tipo: 'cosmos' }, rodape: false }),
+    'tema-faixa':     Object.assign({}, base, { nome: 'Faixa inferior', fonte: 'Inter', peso: 700, tam: 5.4, pos: 'base', caixa: true, caixaOpac: .55, fundo: { tipo: 'jardim' }, rodape: true })
+  };
+  let criou = false;
+  for (const [id, d] of Object.entries(iniciais)) if (!ITENS[id]){ ITENS[id] = { id, tipo: 'tema', dados: d, _p: 1 }; criou = true; }
+  if (criou){ salvarItens(); agendarSync(); }
+  return criou;
+}
+
+/* ---------- nuvem: login e sincronização ---------- */
+let sb = null, uid = null, estadoSync = 'off', sincronizando = false, deNovo = false;
+function pintarSync(){
+  const pend = Object.values(ITENS).some(r => r._p);
+  const st = !navigator.onLine || !sb || !uid ? 'off' : estadoSync === 'erro' ? 'erro' : pend ? 'pend' : 'ok';
+  $('#ptSync').className = 'pt ' + st;
+  $('#bSync').title = { off: 'Sem nuvem agora — tudo fica guardado neste aparelho', erro: 'Erro ao sincronizar — clique para tentar de novo', pend: 'Alterações esperando para subir', ok: 'Tudo sincronizado' }[st];
+}
+const agendarSync = (() => { let t; return () => { pintarSync(); clearTimeout(t); t = setTimeout(sincronizar, 1500); }; })();
+async function sincronizar(manual){
+  if (!sb || !uid || !navigator.onLine){ pintarSync(); if (manual) aviso(navigator.onLine ? 'Entre na sua conta para sincronizar.' : 'Sem internet. Tudo continua guardado neste aparelho.'); return; }
+  if (sincronizando){ deNovo = true; return; }
+  sincronizando = true;
+  try {
+    const pend = Object.values(ITENS).filter(r => r._p);
+    if (pend.length){
+      const marcas = pend.map(r => r._p);
+      for (let i = 0; i < pend.length; i += 200){
+        const lote = pend.slice(i, i + 200).map(r => ({ id: r.id, tipo: r.tipo, dados: r.dados, apagado: !!r.apagado }));
+        const { error } = await sb.from('clarion_itens').upsert(lote);
+        if (error) throw error;
+      }
+      pend.forEach((r, i) => { if (r._p === marcas[i]) delete r._p; });
+    }
+    let ult = lerLS('lc.ult', '1970-01-01T00:00:00Z'), mudou = false;
+    for (;;){
+      const { data, error } = await sb.from('clarion_itens').select('id,tipo,dados,apagado,atualizado_em').gt('atualizado_em', ult).order('atualizado_em').limit(500);
+      if (error) throw error;
+      for (const r of data){ const l = ITENS[r.id]; if (!(l && l._p)){ ITENS[r.id] = { id: r.id, tipo: r.tipo, dados: r.dados, apagado: r.apagado }; mudou = true; } ult = r.atualizado_em; }
+      if (data.length < 500) break;
+    }
+    gravarLS('lc.ult', ult); gravarLS('lc.itens', ITENS);
+    estadoSync = 'ok';
+    if (!cfg().sala) mudarCfg({ sala: novaSala() });
+    if (temasIniciais()) mudou = true;
+    if (mudou){ ligarSala(); pintarTudo(false); }
+  } catch (e) {
+    estadoSync = 'erro'; console.warn('sync', e);
+    if (manual || /relation|does not exist|permission/i.test(e.message || '')) aviso('Não consegui sincronizar: ' + (e.message || e) + (/relation|does not exist/i.test(e.message || '') ? ' — rode o arquivo clarion.sql no Supabase.' : ''), 9000);
+  } finally {
+    sincronizando = false; pintarSync();
+    if (deNovo){ deNovo = false; setTimeout(sincronizar, 300); }
+  }
+}
+const novaSala = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+
+function mostrarLogin(msg){ $('#login').classList.add('on'); $('#lgErro').textContent = msg || ''; setTimeout(() => $('#lgEmail').focus(), 100); }
+$('#fLogin').onsubmit = async e => {
+  e.preventDefault(); const b = $('#lgBtn'); b.disabled = true; b.textContent = 'Entrando…'; $('#lgErro').textContent = '';
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email: $('#lgEmail').value.trim(), password: $('#lgSenha').value });
+    if (error) throw error;
+    uid = data.user.id; $('#login').classList.remove('on'); await sincronizar(); ligarSala(); pintarTudo();
+  } catch (er) { $('#lgErro').textContent = /invalid/i.test(er.message || '') ? 'E-mail ou senha incorretos.' : 'Não consegui entrar: ' + (er.message || er); }
+  finally { b.disabled = false; b.textContent = 'Entrar'; }
+};
+async function iniciarNuvem(){
+  if (!window.supabase){ pintarSync(); return; }
+  sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { storageKey: 'bispo-auth', persistSession: true, autoRefreshToken: true } });
+  let sess = null; try { sess = (await sb.auth.getSession()).data.session; } catch {}
+  if (sess){ uid = sess.user.id; await sincronizar(); }
+  else if (navigator.onLine) mostrarLogin();
+  sb.auth.onAuthStateChange((ev, s) => { uid = s && s.user ? s.user.id : null; pintarSync(); });
+  ligarSala();
+}
+window.addEventListener('online', () => sincronizar());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
+setInterval(() => { if (!document.hidden) sincronizar(); }, 60000);
+
+/* ===================== Bíblia (no aparelho) ===================== */
+const LIVROS = [
+  ['gn','Gênesis','Gn',50],['ex','Êxodo','Êx',40],['lv','Levítico','Lv',27],['nm','Números','Nm',36],['dt','Deuteronômio','Dt',34],['js','Josué','Js',24],['jz','Juízes','Jz',21],['rt','Rute','Rt',4],
+  ['1sm','1 Samuel','1Sm',31],['2sm','2 Samuel','2Sm',24],['1rs','1 Reis','1Rs',22],['2rs','2 Reis','2Rs',25],['1cr','1 Crônicas','1Cr',29],['2cr','2 Crônicas','2Cr',36],['ed','Esdras','Ed',10],['ne','Neemias','Ne',13],
+  ['et','Ester','Et',10],['jb','Jó','Jó',42],['sl','Salmos','Sl',150],['pv','Provérbios','Pv',31],['ec','Eclesiastes','Ec',12],['ct','Cânticos','Ct',8],['is','Isaías','Is',66],['jr','Jeremias','Jr',52],
+  ['lm','Lamentações','Lm',5],['ez','Ezequiel','Ez',48],['dn','Daniel','Dn',12],['os','Oseias','Os',14],['jl','Joel','Jl',3],['am','Amós','Am',9],['ob','Obadias','Ob',1],['jn','Jonas','Jn',4],
+  ['mq','Miqueias','Mq',7],['na','Naum','Na',3],['hc','Habacuque','Hc',3],['sf','Sofonias','Sf',3],['ag','Ageu','Ag',2],['zc','Zacarias','Zc',14],['ml','Malaquias','Ml',4],
+  ['mt','Mateus','Mt',28],['mc','Marcos','Mc',16],['lc','Lucas','Lc',24],['jo','João','Jo',21],['at','Atos','At',28],['rm','Romanos','Rm',16],['1co','1 Coríntios','1Co',16],['2co','2 Coríntios','2Co',13],
+  ['gl','Gálatas','Gl',6],['ef','Efésios','Ef',6],['fp','Filipenses','Fp',4],['cl','Colossenses','Cl',4],['1ts','1 Tessalonicenses','1Ts',5],['2ts','2 Tessalonicenses','2Ts',3],['1tm','1 Timóteo','1Tm',6],['2tm','2 Timóteo','2Tm',4],
+  ['tt','Tito','Tt',3],['fm','Filemom','Fm',1],['hb','Hebreus','Hb',13],['tg','Tiago','Tg',5],['1pe','1 Pedro','1Pe',5],['2pe','2 Pedro','2Pe',3],['1jo','1 João','1Jo',5],['2jo','2 João','2Jo',1],['3jo','3 João','3Jo',1],['jd','Judas','Jd',1],['ap','Apocalipse','Ap',22]
+];
+const LIVRO = Object.fromEntries(LIVROS.map(([id, nome, ab, caps], i) => [id, { id, nome, ab, caps, nt: i >= 39 }]));
+const ABREV = { gn:'gn',gen:'gn',genesis:'gn',ex:'ex',exo:'ex',exodo:'ex',lv:'lv',lev:'lv',levitico:'lv',nm:'nm',num:'nm',numeros:'nm',dt:'dt',deut:'dt',deuteronomio:'dt',js:'js',jos:'js',josue:'js',jz:'jz',jui:'jz',juizes:'jz',rt:'rt',rute:'rt',
+  sm:'sm',sam:'sm',samuel:'sm',rs:'rs',reis:'rs',cr:'cr',cron:'cr',cronicas:'cr',ed:'ed',esd:'ed',esdras:'ed',ne:'ne',nee:'ne',neemias:'ne',et:'et',est:'et',ester:'et',sl:'sl',sal:'sl',salmo:'sl',salmos:'sl',pv:'pv',prov:'pv',proverbios:'pv',
+  ec:'ec',ecl:'ec',eclesiastes:'ec',ct:'ct',cant:'ct',cantares:'ct',canticos:'ct',is:'is',isa:'is',isaias:'is',jr:'jr',jer:'jr',jeremias:'jr',lm:'lm',lam:'lm',lamentacoes:'lm',ez:'ez',ezeq:'ez',ezequiel:'ez',dn:'dn',dan:'dn',daniel:'dn',
+  os:'os',oseias:'os',jl:'jl',joel:'jl',am:'am',amos:'am',ob:'ob',obadias:'ob',jn:'jn',jonas:'jn',mq:'mq',miq:'mq',miqueias:'mq',na:'na',naum:'na',hc:'hc',hab:'hc',habacuque:'hc',sf:'sf',sof:'sf',sofonias:'sf',ag:'ag',ageu:'ag',
+  zc:'zc',zac:'zc',zacarias:'zc',ml:'ml',mal:'ml',malaquias:'ml',mt:'mt',mat:'mt',mateus:'mt',mc:'mc',mar:'mc',marcos:'mc',lc:'lc',luc:'lc',lucas:'lc',jo:'jo',joao:'jo',at:'at',atos:'at',rm:'rm',rom:'rm',romanos:'rm',
+  co:'co',cor:'co',corintios:'co',gl:'gl',gal:'gl',galatas:'gl',ef:'ef',efe:'ef',efesios:'ef',fp:'fp',fl:'fp',fil:'fp',filipenses:'fp',cl:'cl',col:'cl',colossenses:'cl',ts:'ts',tes:'ts',tessalonicenses:'ts',tm:'tm',tim:'tm',timoteo:'tm',
+  tt:'tt',tito:'tt',fm:'fm',filemom:'fm',filemon:'fm',hb:'hb',heb:'hb',hebreus:'hb',tg:'tg',tia:'tg',tiago:'tg',pe:'pe',ped:'pe',pedro:'pe',jd:'jd',jud:'jd',judas:'jd',ap:'ap',apoc:'ap',apocalipse:'ap',job:'jb' };
+function idLivro(num, token, original){
+  const t = semAc(token).replace(/[^a-z]/g, '');
+  let base = ABREV[t];
+  if (!base && t.length >= 3) base = Object.keys(ABREV).filter(k => k.length > 3).find(k => k.startsWith(t)) && ABREV[Object.keys(ABREV).filter(k => k.length > 3).find(k => k.startsWith(t))];
+  if (!base) return null;
+  if (base === 'jo' && !num && /ó/i.test(original || '')) return 'jb';
+  const id = (num || '') + base;
+  return LIVRO[id] ? id : null;
+}
+// "Jo 3.16-18", "1 Co 13", "Salmo 23:1-6", "jó 1"
+function lerRef(txt){
+  const m = String(txt || '').trim().match(/^([123])?\s*º?\s*([A-Za-zÀ-ÿ]+)\.?\s*(\d{1,3})(?:\s*[:.,]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?)?$/);
+  if (!m) return null;
+  const id = idLivro(m[1], m[2], m[2]); if (!id) return null;
+  const cap = +m[3]; if (cap < 1 || cap > LIVRO[id].caps) return null;
+  return { livro: id, cap, a: m[4] ? +m[4] : null, b: m[5] ? +m[5] : (m[4] ? +m[4] : null) };
+}
+const nomeRef = (id, cap, a, b) => `${LIVRO[id].nome} ${cap}${a ? '.' + a + (b && b > a ? '-' + b : '') : ''}`;
+let _dbb;
+function dbBiblia(){
+  if (_dbb) return Promise.resolve(_dbb);
+  return new Promise((ok, erro) => { const r = indexedDB.open('pregador-visual-biblias', 1); r.onupgradeneeded = () => r.result.createObjectStore('caps', { keyPath: 'chave' }); r.onsuccess = () => { _dbb = r.result; ok(_dbb); }; r.onerror = () => erro(r.error); });
+}
+async function siglasNoAparelho(){
+  try {
+    const d = await dbBiblia(); const s = [];
+    await new Promise(ok => { const q = d.transaction('caps').objectStore('caps').openKeyCursor(); q.onsuccess = () => { const c = q.result; if (!c) return ok(); const sg = String(c.key).split('|')[0]; s.push(sg); c.continue(sg + '|￿'); }; q.onerror = () => ok(); });
+    return s;
+  } catch { return []; }
+}
+async function capitulo(sigla, id, cap){
+  const d = await dbBiblia();
+  const vs = await new Promise(ok => { const q = d.transaction('caps').objectStore('caps').get(`${sigla}|${id}|${cap}`); q.onsuccess = () => ok(q.result ? q.result.v : null); q.onerror = () => ok(null); });
+  if (!vs) return null;
+  return Object.keys(vs).map(Number).filter(n => n > 0).sort((a, b) => a - b).filter(n => typeof vs[n] === 'string' && vs[n][0] !== '=' && vs[n].trim()).map(n => [n, vs[n]]);
+}
+let SIGLAS = [];
+async function atualizarSiglas(){ SIGLAS = await siglasNoAparelho(); if (!SIGLAS.includes(LOCAL.sigla)) gravarLocal({ sigla: SIGLAS[0] || '' }); }
+function importarBiblia(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.epub,application/epub+zip';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    const msg = aviso('Lendo a Bíblia… isso leva alguns segundos.', 0);
+    try {
+      const r = await PVBiblia.lerEpub(await f.arrayBuffer()); msg.remove();
+      abrirModal(`<div class="cab"><h2>Importar Bíblia</h2></div><div class="corpo">
+        <p>Encontrei <b>${r.nLivros} livros</b> e <b>${r.total.toLocaleString('pt-BR')} versículos</b>${r.titulo ? ' em “' + esc(r.titulo) + '”' : ''}.</p>
+        <label class="rot">Sigla da versão</label><input class="campo" id="mSig" value="${esc(r.sigla)}" placeholder="Ex.: NAA" maxlength="10">
+        <p class="kbd" style="margin-top:12px">O texto fica só neste aparelho. Quando você projeta, o telão recebe apenas o versículo da vez.</p></div>
+        <div class="pe"><button class="bt" data-f>Cancelar</button><button class="bt pri" id="mOk">Importar</button></div>`, c => {
+        $('#mOk', c).onclick = async () => {
+          const sg = $('#mSig', c).value.trim().toUpperCase(); if (!sg) return aviso('Digite a sigla da versão (ex.: NAA).');
+          $('#mOk', c).disabled = true; $('#mOk', c).textContent = 'Guardando…';
+          try { await PVBiblia.guardar(sg, r.livros); fecharModal(); gravarLocal({ sigla: sg }); await atualizarSiglas(); aviso(`Bíblia ${sg} pronta neste aparelho ✓`); pintarTudo(); }
+          catch { aviso('Não consegui guardar a Bíblia neste aparelho (falta espaço?).'); $('#mOk', c).disabled = false; }
+        };
+      });
+    } catch (e) {
+      msg.remove();
+      aviso({ drm: 'Este EPUB tem proteção contra cópia (DRM) e não pode ser lido.', nao_epub: 'Este arquivo não é um EPUB.', formato: 'Não reconheci a organização deste EPUB.', descompactador: 'Não consegui carregar o leitor de EPUB. Abra o app com internet e tente de novo.' }[e.message] || 'Não consegui ler: ' + e.message, 7000);
+    }
+  };
+  inp.click();
+}
+
+/* ===================== apresentações (listas de slides) ===================== */
+const SOBRE = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sobrescrito = n => String(n).split('').map(d => SOBRE[+d]).join('');
+function slidesDaLetra(letra, titulo){
+  const max = Math.max(2, +cfg().linhas || 4), out = [];
+  const blocos = String(letra || '').replace(/\r/g, '').split(/\n\s*\n/);
+  for (const b of blocos){
+    let ls = b.split('\n').map(x => x.trim()).filter(Boolean); if (!ls.length) continue;
+    let rot = '';
+    const m = ls[0].match(/^\[(.+)\]$/); if (m){ rot = m[1].trim(); ls = ls.slice(1); if (!ls.length) continue; }
+    const n = Math.ceil(ls.length / max), por = Math.ceil(ls.length / n);
+    for (let i = 0; i < ls.length; i += por) out.push({ tipo: 'letra', texto: ls.slice(i, i + por).join('\n'), rotulo: rot, rodape: '' });
+  }
+  if (out[0]) out[0].rodape = titulo || '';
+  return out;
+}
+function slidesDaBiblia(id, cap, versos, sigla){
+  const por = Math.max(1, +cfg().versPorSlide || 1), out = [];
+  for (let i = 0; i < versos.length; i += por){
+    const g = versos.slice(i, i + por), a = g[0][0], b = g[g.length - 1][0];
+    out.push({ tipo: 'biblia', texto: g.map(([n, t]) => (g.length > 1 || por > 1 ? sobrescrito(n) + ' ' : '') + t).join(' '), rotulo: `${LIVRO[id].ab} ${cap}.${a}${b > a ? '-' + b : ''}`, rodape: `${nomeRef(id, cap, a, b)}${sigla ? ' · ' + sigla : ''}`, v: a });
+  }
+  return out;
+}
+const slidesDoTexto = (texto, titulo) => String(texto || '').replace(/\r/g, '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map((t, i) => ({ tipo: 'texto', texto: t, rotulo: '', rodape: i === 0 ? '' : '' }));
+function aprMusica(m){ const d = m.dados; return { chave: 'musica:' + m.id, tipo: 'musica', ref: m.id, titulo: d.titulo || 'Sem título', sub: d.autor || '', temaId: d.tema || null, slides: slidesDaLetra(d.letra, d.titulo) }; }
+function aprMidia(m){ const d = m.dados; return { chave: 'midia:' + m.id, tipo: 'midia', ref: m.id, titulo: d.nome, sub: d.tipo === 'video' ? 'Vídeo' : 'Imagem', slides: [{ tipo: 'midia', texto: '', rotulo: d.tipo === 'video' ? 'Vídeo' : 'Imagem', midia: { id: m.id, nome: d.nome, tipo: d.tipo }, thumb: d.thumb }] }; }
+// item do culto -> apresentação
+function aprDoItem(it, culto, pos){
+  let a = null;
+  if (it.tipo === 'musica'){ const m = ITENS[it.id]; a = m && !m.apagado ? aprMusica(m) : { titulo: 'Música apagada', slides: [] }; }
+  else if (it.tipo === 'midia'){ const m = ITENS[it.id]; a = m && !m.apagado ? aprMidia(m) : { titulo: 'Mídia apagada', slides: [] }; }
+  else if (it.tipo === 'biblia'){ a = { tipo: 'biblia', titulo: nomeRef(it.livro, it.cap, it.a, it.b), sub: it.sigla || '', slides: slidesDaBiblia(it.livro, it.cap, it.versos || [], it.sigla) }; }
+  else if (it.tipo === 'texto'){ a = { tipo: 'texto', titulo: it.titulo || 'Texto', sub: 'Texto livre', slides: slidesDoTexto(it.texto) }; }
+  a = a || { titulo: '?', slides: [] };
+  return Object.assign(a, { chave: `culto:${culto.id}:${pos}:${a.chave || ''}`, culto: { id: culto.id, pos } });
+}
+const tituloItem = it => it.tipo === 'musica' ? ((ITENS[it.id] && ITENS[it.id].dados.titulo) || 'Música apagada') : it.tipo === 'midia' ? ((ITENS[it.id] && ITENS[it.id].dados.nome) || 'Mídia apagada') : it.tipo === 'biblia' ? nomeRef(it.livro, it.cap, it.a, it.b) : (it.titulo || 'Texto');
+const iconeItem = t => ({ musica: '♪', biblia: '📖', midia: '🖼', texto: '✎' }[t] || '•');
+
+/* ===================== ao vivo ===================== */
+let AO = lerLS('lc.aovivo', null) || { seq: 0, atual: null, blackout: false, limpo: false, tema: null, aviso: null, letreiro: null, cron: null, proximo: null };
+let lig = null, salaLigada = null, prevVivo = null;
+const vistos = {};
+function temaIdPara(a){
+  if (!a) return cfg().temaLetras;
+  if (a.temaId && ITENS[a.temaId] && !ITENS[a.temaId].apagado) return a.temaId;
+  const c = cfg(), t = a.tipo === 'biblia' ? c.temaBiblia : a.tipo === 'texto' ? c.temaTexto : c.temaLetras;
+  return ITENS[t] && !ITENS[t].apagado ? t : (lista('tema')[0] || {}).id;
+}
+function proximaApresentacao(a, passo){
+  if (!a || !a.culto) return null;
+  const c = ITENS[a.culto.id]; if (!c || c.apagado) return null;
+  const itens = c.dados.itens || [];
+  for (let p = a.culto.pos + passo; p >= 0 && p < itens.length; p += passo){ const x = aprDoItem(itens[p], c, p); if (x.slides.length) return x; }
+  return null;
+}
+function textoProximo(){
+  const a = AO.atual; if (!a) return '';
+  if (a.idx < a.slides.length - 1){ const s = a.slides[a.idx + 1]; return s.tipo === 'midia' ? '▶ ' + (s.midia.nome || 'Mídia') : s.texto; }
+  const p = proximaApresentacao(a, 1); return p ? '▶ Próximo item: ' + p.titulo : '';
+}
+function publicar(){
+  AO.seq = Math.max(Date.now(), (AO.seq || 0) + 1);   // nunca menor que o último (relógios dos aparelhos podem diferir)
+  const tid = temaIdPara(AO.atual); AO.temaId = tid; AO.tema = tid && ITENS[tid] ? ITENS[tid].dados : null;
+  AO.proximo = textoProximo();
+  gravarLS('lc.aovivo', AO);
+  lig && lig.enviar({ t: 'estado', estado: AO });
+  pintarAoVivo(); marcarVivo();
+}
+function projetar(a, idx){
+  if (!a || !a.slides || !a.slides[idx]) return;
+  const nova = !AO.atual || AO.atual.chave !== a.chave;
+  AO.atual = { chave: a.chave, tipo: a.tipo, titulo: a.titulo, ref: a.ref || null, temaId: a.temaId || null, culto: a.culto || null,
+    slides: a.slides.map(s => ({ tipo: s.tipo, texto: s.texto, rotulo: s.rotulo, rodape: s.rodape, midia: s.midia })), idx, vez: Date.now() };
+  AO.blackout = false; AO.limpo = false;
+  if (nova && a.tipo === 'musica') registrarExecucao(a.ref);
+  publicar();
+}
+function registrarExecucao(id){
+  const hoje = new Date().toISOString().slice(0, 10);
+  if (lista('exec').some(e => e.dados.musica === id && (e.dados.em || '').slice(0, 10) === hoje)) return;
+  novo('exec', { musica: id, em: agora() });
+}
+function avancar(passo){
+  const a = AO.atual;
+  if (!a){ if (UI.sel && UI.sel.slides.length) projetar(UI.sel, passo > 0 ? 0 : UI.sel.slides.length - 1); return; }
+  const i = a.idx + passo;
+  if (i >= 0 && i < a.slides.length){ a.idx = i; a.vez = Date.now(); AO.blackout = false; AO.limpo = false; publicar(); return; }
+  const p = proximaApresentacao(a, passo);
+  if (p){ projetar(p, passo > 0 ? 0 : p.slides.length - 1); if (UI.aba === 'culto'){ UI.sel = p; UI.cultoPos = p.culto.pos; pintarCol1(); pintarCol2(); } }
+  else aviso(passo > 0 ? 'Fim do item.' : 'Início do item.', 1500);
+}
+function alternar(campo){ AO[campo] = !AO[campo]; publicar(); }
+function tirar(){ AO.atual = null; AO.blackout = false; AO.limpo = false; publicar(); }
+
+function ligarSala(){
+  const s = cfg().sala || '';
+  if (lig && salaLigada === s) return;
+  salaLigada = s;
+  if (lig) lig.conectar(s);
+  else lig = T.ligar({ sala: s, cliente: sb, papel: 'operador', aoStatus: st => { $('#ptSala').className = 'pt ' + (st === 'ok' ? 'ok' : st === 'erro' ? 'erro' : ''); }, aoReceber: receber });
+  $('#txSala').textContent = s ? 'sala ' + s : 'sem sala';
+  try { localStorage.setItem('lc.sala', s); } catch {}
+}
+function receber(m){
+  if (m.t === 'pedir'){ if (AO.seq) lig.enviar({ t: 'estado', estado: AO }); }
+  else if (m.t === 'estado' && m.estado && (m.estado.seq || 0) > (AO.seq || 0)){ AO = m.estado; gravarLS('lc.aovivo', AO); pintarAoVivo(); marcarVivo(); }
+  else if (m.t === 'oi'){ vistos[m.papel] = Date.now(); pintarChips(); }
+  else if (m.t === 'videoPos'){ const p = $('#vPos'); if (m.dur && !p.matches(':active')) p.value = Math.round(m.pos / m.dur * 1000); $('#vTempo').textContent = fmtT(m.pos) + ' / ' + fmtT(m.dur); }
+  else if (m.t === 'video' && prevVivo) prevVivo.comandoVideo(m);
+}
+const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function pintarChips(){
+  const n = Date.now(), papeis = [['telao', 'Telão'], ['palco', 'Palco'], ['obs', 'OBS']];
+  $('#chips').innerHTML = papeis.map(([p, nome]) => `<span class="chip"><span class="pt ${vistos[p] && n - vistos[p] < 20000 ? 'ok' : ''}"></span>${nome}</span>`).join('');
+}
+setInterval(pintarChips, 5000);
+function pintarAoVivo(){
+  if (!prevVivo) prevVivo = T.montar($('#prevVivo'), 'preview');
+  prevVivo.aplicar(AO);
+  const a = AO.atual, s = a && a.slides[a.idx];
+  $('#vivoTit').innerHTML = `${esc(a ? a.titulo : 'Ao vivo')}<small>${a ? `${a.idx + 1} de ${a.slides.length}` + (s && s.rotulo ? ' · ' + esc(s.rotulo) : '') : 'Nada no telão'}${AO.blackout ? ' · TELA PRETA' : AO.limpo ? ' · só o fundo' : ''}</small>`;
+  $('#ptVivo').className = 'pt ' + (AO.blackout ? '' : a ? 'ok' : 'pend');
+  $('#bPreto').classList.toggle('on', !!AO.blackout); $('#bLimpo').classList.toggle('on', !!AO.limpo);
+  $('#proxTx').textContent = AO.proximo || '—';
+  const ehVideo = s && s.tipo === 'midia' && s.midia && s.midia.tipo === 'video';
+  $('#vid').classList.toggle('on', !!ehVideo);
+}
+function marcarVivo(){
+  const a = AO.atual;
+  $$('#slides .sl').forEach(el => el.classList.toggle('vivo', !!(a && UI.sel && UI.sel.chave === a.chave && +el.dataset.i === a.idx)));
+  $$('#col1 .item[data-chave]').forEach(el => el.classList.toggle('vivo', !!(a && el.dataset.chave && a.chave.startsWith(el.dataset.chave))));
+  const v = $('#slides .sl.vivo'); if (v) v.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function cmdVideo(acao, valor){ const m = { t: 'video', acao, valor }; lig && lig.enviar(m); prevVivo && prevVivo.comandoVideo(m); }
+
+/* ===================== interface ===================== */
+const UI = { aba: lerLS('lc.aba', 'culto'), sel: null, cultoId: lerLS('lc.culto', null), cultoPos: null, busca: '', livro: 'jo', cap: 3, faixa: null, midiaSel: null, temaSel: null, texto: lerLS('lc.textoLivre', { titulo: '', texto: '' }) };
+function pintarTudo(redefinir = true){
+  $$('#abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === UI.aba));
+  pintarCol1(); pintarCol2(); pintarAoVivo(); marcarVivo(); pintarSync();
+}
+$$('#abas button').forEach(b => b.onclick = () => { UI.aba = b.dataset.aba; gravarLS('lc.aba', UI.aba); UI.sel = null; document.body.classList.remove('lista'); pintarTudo(); if (UI.aba === 'biblia') abrirCapitulo(); });
+$('#menuLista').onclick = () => document.body.classList.toggle('lista');
+
+function pintarCol1(){
+  const c = $('#col1');
+  ({ culto: col1Culto, letras: col1Letras, biblia: col1Biblia, midia: col1Midia, temas: col1Temas, avisos: col1Avisos })[UI.aba](c);
+  marcarVivo();
+}
+function pintarCol2(){
+  const c = $('#col2');
+  if (UI.aba === 'temas') return col2Tema(c);
+  if (UI.aba === 'avisos') return col2Texto(c);
+  const a = UI.sel;
+  if (!a){
+    const dica = { culto: 'Escolha um item da programação.', letras: 'Escolha uma música na lista.', biblia: 'Digite uma referência ou escolha livro e capítulo.', midia: 'Envie ou escolha uma imagem ou vídeo.' }[UI.aba];
+    c.innerHTML = `<div class="cab"><h2>Slides</h2></div><div class="vazio"><b>Nada selecionado</b>${dica}</div>`; return;
+  }
+  const acoes = [];
+  if (a.tipo === 'musica' && UI.aba !== 'culto') acoes.push('<button class="bt" id="c2Edit">✎ Editar</button>');
+  if (a.tipo === 'musica' && UI.aba === 'culto') acoes.push('<button class="bt" id="c2Edit">✎ Letra</button>');
+  if (UI.aba !== 'culto') acoes.push('<button class="bt" id="c2Culto">＋ Culto</button>');
+  if (UI.aba === 'midia') acoes.push('<button class="bt perigo" id="c2Apagar">Apagar</button>');
+  c.innerHTML = `<div class="cab"><h2>${esc(a.titulo)}<small>${esc(a.sub || '')} · ${a.slides.length} slide${a.slides.length === 1 ? '' : 's'}</small></h2>${acoes.join('')}</div>
+    <div class="rolar"><div id="slides">${a.slides.map((s, i) => `<div class="sl ${/coro|refr/i.test(s.rotulo) ? 'coro' : ''} ${s.fora ? 'fora' : ''}" data-i="${i}"><div class="r"><span>${i + 1}${s.rotulo ? ' · ' + esc(s.rotulo) : ''}</span></div>${s.tipo === 'midia' ? `<div class="th" style="background-image:url('${s.thumb || ''}')"></div>` : esc(s.texto)}</div>`).join('') || '<div class="vazio">Sem slides. ' + (a.tipo === 'musica' ? 'Edite a música e cole a letra.' : '') + '</div>'}</div></div>`;
+  $$('#slides .sl', c).forEach(el => el.onclick = () => projetar(UI.sel, +el.dataset.i));
+  const ed = $('#c2Edit', c); if (ed) ed.onclick = () => editarMusica(ITENS[a.ref]);
+  const cu = $('#c2Culto', c); if (cu) cu.onclick = () => adicionarAoCulto(itemDaSelecao());
+  const ap = $('#c2Apagar', c); if (ap) ap.onclick = () => { if (confirm('Apagar esta mídia?')){ apagarItem(a.ref); T.Midia.apagar(a.ref); UI.sel = null; pintarTudo(); } };
+  marcarVivo();
+}
+function itemDaSelecao(){
+  const a = UI.sel; if (!a) return null;
+  if (a.tipo === 'musica') return { tipo: 'musica', id: a.ref };
+  if (a.tipo === 'midia') return { tipo: 'midia', id: a.ref };
+  if (a.tipo === 'biblia') return Object.assign({ tipo: 'biblia' }, a.biblia);
+  return null;
+}
+
+/* ---------- culto ---------- */
+const cultos = () => lista('culto').sort((a, b) => (b.dados.data || '').localeCompare(a.dados.data || '') || (b.dados.criado || '').localeCompare(a.dados.criado || ''));
+function cultoAtual(){ let c = UI.cultoId && ITENS[UI.cultoId]; if (!c || c.apagado) c = cultos()[0] || null; UI.cultoId = c ? c.id : null; return c; }
+const dataBR = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '';
+function col1Culto(c){
+  const cu = cultoAtual(), todos = cultos();
+  if (!cu){ c.innerHTML = `<div class="cab"><h2>Programação</h2></div><div class="vazio"><b>Nenhum culto ainda</b>Monte a programação: músicas, leituras, mídias e avisos na ordem do culto.<br><br><button class="bt pri" id="cNovo">＋ Novo culto</button></div>`; $('#cNovo', c).onclick = novoCulto; return; }
+  const itens = cu.dados.itens || [];
+  c.innerHTML = `<div class="cab"><h2>Programação<small>${esc(dataBR(cu.dados.data))}</small></h2><button class="ico" id="cMenu" title="Editar culto">✎</button><button class="ico" id="cNovo" title="Novo culto">＋</button></div>
+    <div style="padding:0 12px 10px"><select class="campo" id="cSel">${todos.map(x => `<option value="${x.id}" ${x.id === cu.id ? 'selected' : ''}>${esc(dataBR(x.dados.data))} · ${esc(x.dados.titulo || 'Culto')}</option>`).join('')}</select></div>
+    <div class="rolar" id="cLista">${itens.map((it, i) => `<div class="item ${UI.cultoPos === i ? 'sel' : ''}" data-i="${i}" data-chave="culto:${cu.id}:${i}:"><div class="mini">${iconeItem(it.tipo)}</div><div class="tx"><b>${esc(tituloItem(it))}</b><small>${esc({ musica: (ITENS[it.id] && ITENS[it.id].dados.autor) || 'Música', biblia: 'Leitura bíblica' + (it.sigla ? ' · ' + it.sigla : ''), midia: 'Mídia', texto: 'Texto / aviso' }[it.tipo])}</small></div>
+      <div class="acoes"><button data-m="-1" title="Subir">▲</button><button data-m="1" title="Descer">▼</button><button data-x title="Tirar do culto">✕</button></div></div>`).join('') || '<div class="vazio">Programação vazia. Use os botões abaixo.</div>'}</div>
+    <div style="padding:10px 12px 12px;border-top:1px solid var(--borda)" class="lin"><span class="kbd" style="width:100%">Adicionar:</span>
+      <button class="bt" data-add="musica">♪ Música</button><button class="bt" data-add="biblia">📖 Bíblia</button><button class="bt" data-add="midia">🖼 Mídia</button><button class="bt" data-add="texto">✎ Texto</button></div>`;
+  $('#cNovo', c).onclick = novoCulto; $('#cMenu', c).onclick = () => editarCulto(cu);
+  $('#cSel', c).onchange = e => { UI.cultoId = e.target.value; gravarLS('lc.culto', UI.cultoId); UI.cultoPos = null; UI.sel = null; pintarTudo(); };
+  $$('#cLista .item', c).forEach(el => {
+    const i = +el.dataset.i;
+    el.onclick = e => {
+      if (e.target.closest('[data-m]')){ moverItem(cu, i, +e.target.closest('[data-m]').dataset.m); return; }
+      if (e.target.closest('[data-x]')){ cu.dados.itens.splice(i, 1); gravar(cu); UI.cultoPos = null; UI.sel = null; pintarTudo(); return; }
+      UI.cultoPos = i; UI.sel = aprDoItem(itens[i], cu, i); document.body.classList.remove('lista'); pintarCol1(); pintarCol2();
+    };
+  });
+  $$('[data-add]', c).forEach(b => b.onclick = () => escolherParaCulto(b.dataset.add));
+}
+function moverItem(cu, i, d){ const it = cu.dados.itens, j = i + d; if (j < 0 || j >= it.length) return; [it[i], it[j]] = [it[j], it[i]]; gravar(cu); if (UI.cultoPos === i) UI.cultoPos = j; pintarCol1(); }
+function proximoDomingo(){ const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7)); return d.toISOString().slice(0, 10); }
+function novoCulto(){
+  abrirModal(`<div class="cab"><h2>Novo culto</h2></div><div class="corpo">
+    <label class="rot">Nome</label><input class="campo" id="mTit" value="Culto de celebração">
+    <label class="rot">Data</label><input class="campo" type="date" id="mData" value="${proximoDomingo()}">
+    ${cultos().length ? `<label class="rot">Copiar a programação de</label><select class="campo" id="mCop"><option value="">— começar vazio —</option>${cultos().slice(0, 12).map(x => `<option value="${x.id}">${esc(dataBR(x.dados.data))} · ${esc(x.dados.titulo)}</option>`).join('')}</select>` : ''}
+    </div><div class="pe"><button class="bt" data-f>Cancelar</button><button class="bt pri" id="mOk">Criar</button></div>`, c => {
+    $('#mOk', c).onclick = () => {
+      const cop = $('#mCop', c) && $('#mCop', c).value;
+      const r = novo('culto', { titulo: $('#mTit', c).value.trim() || 'Culto', data: $('#mData', c).value, criado: agora(), itens: cop ? JSON.parse(JSON.stringify(ITENS[cop].dados.itens || [])) : [] });
+      UI.cultoId = r.id; gravarLS('lc.culto', r.id); UI.aba = 'culto'; UI.sel = null; UI.cultoPos = null; fecharModal(); pintarTudo();
+    };
+  });
+}
+function editarCulto(cu){
+  abrirModal(`<div class="cab"><h2>Editar culto</h2></div><div class="corpo">
+    <label class="rot">Nome</label><input class="campo" id="mTit" value="${esc(cu.dados.titulo)}">
+    <label class="rot">Data</label><input class="campo" type="date" id="mData" value="${esc(cu.dados.data)}">
+    <label class="rot">Observações para a equipe (não aparecem no telão)</label><textarea class="campo" id="mObs">${esc(cu.dados.obs || '')}</textarea>
+    </div><div class="pe"><button class="bt perigo" id="mApagar" style="margin-right:auto">Apagar culto</button><button class="bt" data-f>Cancelar</button><button class="bt pri" id="mOk">Salvar</button></div>`, c => {
+    $('#mOk', c).onclick = () => { Object.assign(cu.dados, { titulo: $('#mTit', c).value.trim() || 'Culto', data: $('#mData', c).value, obs: $('#mObs', c).value }); gravar(cu); fecharModal(); pintarTudo(); };
+    $('#mApagar', c).onclick = () => { if (confirm('Apagar este culto e a programação dele?')){ apagarItem(cu.id); UI.cultoId = null; UI.sel = null; fecharModal(); pintarTudo(); } };
+  });
+}
+function adicionarAoCulto(it){
+  if (!it) return;
+  let cu = cultoAtual();
+  if (!cu){ cu = novo('culto', { titulo: 'Culto de celebração', data: proximoDomingo(), criado: agora(), itens: [] }); UI.cultoId = cu.id; }
+  cu.dados.itens = cu.dados.itens || []; cu.dados.itens.push(it); gravar(cu);
+  aviso(`Adicionado ao culto de ${dataBR(cu.dados.data)}: ${tituloItem(it)}`);
+  if (UI.aba === 'culto') pintarCol1();
+}
+function escolherParaCulto(tipo){
+  if (tipo === 'musica'){
+    const ms = lista('musica').sort((a, b) => a.dados.titulo.localeCompare(b.dados.titulo));
+    abrirModal(`<div class="cab"><h2>Escolher música</h2><button class="bt" id="mNova">＋ Nova</button></div><div class="busca"><input class="campo" id="mBusca" placeholder="Buscar por título, autor ou trecho…"></div><div class="corpo" id="mLista" style="min-height:300px"></div><div class="pe"><button class="bt" data-f>Fechar</button></div>`, c => {
+      const pintar = () => { const q = semAc($('#mBusca', c).value); $('#mLista', c).innerHTML = ms.filter(m => !q || semAc(m.dados.titulo + ' ' + (m.dados.autor || '') + ' ' + (m.dados.letra || '')).includes(q)).map(m => `<div class="item" data-id="${m.id}"><div class="mini">♪</div><div class="tx"><b>${esc(m.dados.titulo)}</b><small>${esc(m.dados.autor || '')}</small></div></div>`).join('') || '<div class="vazio">Nenhuma música.</div>';
+        $$('#mLista .item', c).forEach(el => el.onclick = () => { adicionarAoCulto({ tipo: 'musica', id: el.dataset.id }); el.style.opacity = .4; }); };
+      $('#mBusca', c).oninput = pintar; pintar(); setTimeout(() => $('#mBusca', c).focus(), 50);
+      $('#mNova', c).onclick = () => { fecharModal(); editarMusica(null, r => adicionarAoCulto({ tipo: 'musica', id: r.id })); };
+    });
+  } else if (tipo === 'midia'){
+    const ms = lista('midia');
+    abrirModal(`<div class="cab"><h2>Escolher mídia</h2></div><div class="corpo"><div class="gmid" style="grid-template-columns:repeat(3,1fr)">${ms.map(m => `<div class="m" data-id="${m.id}" style="background-image:url('${m.dados.thumb || ''}')"><span>${esc(m.dados.nome)}</span>${m.dados.tipo === 'video' ? '<i>▶ vídeo</i>' : ''}</div>`).join('') || '<div class="vazio">Envie mídias na aba Mídia.</div>'}</div></div><div class="pe"><button class="bt" data-f>Fechar</button></div>`, c => {
+      $$('.m', c).forEach(el => el.onclick = () => { adicionarAoCulto({ tipo: 'midia', id: el.dataset.id }); el.style.opacity = .4; });
+    });
+  } else if (tipo === 'texto'){
+    abrirModal(`<div class="cab"><h2>Texto / aviso</h2></div><div class="corpo"><label class="rot">Título (só para a lista)</label><input class="campo" id="mTit" placeholder="Ex.: Avisos da semana"><label class="rot">Texto — deixe uma linha em branco entre um slide e outro</label><textarea class="campo" id="mTx" style="min-height:200px"></textarea></div><div class="pe"><button class="bt" data-f>Cancelar</button><button class="bt pri" id="mOk">Adicionar</button></div>`, c => {
+      $('#mOk', c).onclick = () => { const tx = $('#mTx', c).value.trim(); if (!tx) return aviso('Escreva o texto.'); adicionarAoCulto({ tipo: 'texto', titulo: $('#mTit', c).value.trim() || tx.split('\n')[0].slice(0, 40), texto: tx }); fecharModal(); };
+    });
+  } else if (tipo === 'biblia'){
+    abrirModal(`<div class="cab"><h2>Leitura bíblica</h2></div><div class="corpo">
+      ${SIGLAS.length ? `<div class="lin"><input class="campo" id="mRef" placeholder="Ex.: Jo 3.16-21 ou Sl 23" style="flex:1"><select class="campo" id="mSig" style="width:auto">${SIGLAS.map(s => `<option ${s === LOCAL.sigla ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div><div id="mPrev" class="kbd" style="margin-top:12px;white-space:pre-line;max-height:300px;overflow:auto"></div>`
+        : '<div class="vazio"><b>Nenhuma Bíblia neste aparelho</b>Importe o EPUB da sua Bíblia na aba Bíblia.</div>'}
+      </div><div class="pe"><button class="bt" data-f>Cancelar</button>${SIGLAS.length ? '<button class="bt pri" id="mOk" disabled>Adicionar</button>' : ''}</div>`, c => {
+      if (!SIGLAS.length) return;
+      let pronto = null;
+      const ver = async () => {
+        pronto = null; $('#mOk', c).disabled = true;
+        const r = lerRef($('#mRef', c).value), sg = $('#mSig', c).value;
+        if (!r){ $('#mPrev', c).textContent = $('#mRef', c).value ? 'Referência não reconhecida.' : ''; return; }
+        const vs = await capitulo(sg, r.livro, r.cap);
+        if (!vs){ $('#mPrev', c).textContent = 'Capítulo não encontrado nesta Bíblia.'; return; }
+        const sel = r.a ? vs.filter(([n]) => n >= r.a && n <= r.b) : vs;
+        if (!sel.length){ $('#mPrev', c).textContent = 'Versículos não encontrados.'; return; }
+        pronto = { tipo: 'biblia', livro: r.livro, cap: r.cap, a: r.a, b: r.b, sigla: sg, versos: sel };
+        $('#mPrev', c).textContent = nomeRef(r.livro, r.cap, r.a, r.b) + ' · ' + sg + '\n\n' + sel.map(([n, t]) => n + ' ' + t).join('\n');
+        $('#mOk', c).disabled = false;
+      };
+      $('#mRef', c).oninput = ver; $('#mSig', c).onchange = ver; setTimeout(() => $('#mRef', c).focus(), 50);
+      $('#mRef', c).onkeydown = e => { if (e.key === 'Enter' && pronto) $('#mOk', c).click(); };
+      $('#mOk', c).onclick = () => { if (pronto){ adicionarAoCulto(pronto); fecharModal(); } };
+    });
+  }
+}
+
+/* ---------- letras ---------- */
+function vezesTocada(){ const n = {}; lista('exec').forEach(e => { const k = e.dados.musica; n[k] = n[k] || { q: 0, ult: '' }; n[k].q++; if ((e.dados.em || '') > n[k].ult) n[k].ult = e.dados.em; }); return n; }
+function col1Letras(c){
+  const foco = document.activeElement && document.activeElement.id === 'lBusca';
+  const vz = vezesTocada(), q = semAc(UI.busca);
+  let ms = lista('musica').filter(m => !q || semAc(m.dados.titulo + ' ' + (m.dados.autor || '') + ' ' + (m.dados.tags || []).join(' ') + ' ' + (m.dados.letra || '')).includes(q));
+  const ord = UI.ordLetras || 'az';
+  ms.sort(ord === 'mais' ? (a, b) => ((vz[b.id] || {}).q || 0) - ((vz[a.id] || {}).q || 0) : ord === 'rec' ? (a, b) => ((vz[b.id] || {}).ult || '').localeCompare((vz[a.id] || {}).ult || '') : (a, b) => a.dados.titulo.localeCompare(b.dados.titulo));
+  c.innerHTML = `<div class="cab"><h2>Letras<small>${lista('musica').length} músicas</small></h2><button class="bt pri" id="lNova">＋ Nova</button></div>
+    <div class="busca"><input class="campo" id="lBusca" placeholder="Buscar título, autor, trecho…" value="${esc(UI.busca)}"></div>
+    <div style="padding:0 12px 8px"><div class="seg" id="lOrd"><button data-o="az" class="${ord === 'az' ? 'on' : ''}">A–Z</button><button data-o="mais" class="${ord === 'mais' ? 'on' : ''}">Mais tocadas</button><button data-o="rec" class="${ord === 'rec' ? 'on' : ''}">Recentes</button></div></div>
+    <div class="rolar">${ms.map(m => { const v = vz[m.id]; return `<div class="item ${UI.sel && UI.sel.ref === m.id ? 'sel' : ''}" data-id="${m.id}" data-chave="musica:${m.id}"><div class="tx"><b>${esc(m.dados.titulo)}</b><small>${esc(m.dados.autor || '')}${m.dados.tom ? ' · tom ' + esc(m.dados.tom) : ''}${v ? ` · ${v.q}× · última ${new Date(v.ult).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}` : ''}</small>${(m.dados.tags || []).length ? `<div class="tags">${m.dados.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}</div></div>`; }).join('') || `<div class="vazio"><b>${q ? 'Nada encontrado' : 'Nenhuma música ainda'}</b>${q ? '' : 'Cadastre as músicas do repertório da igreja: cole a letra e o app monta os slides.'}</div>`}</div>`;
+  $('#lNova', c).onclick = () => editarMusica(null);
+  const b = $('#lBusca', c); b.oninput = () => { UI.busca = b.value; col1Letras(c); }; if (foco){ b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
+  $$('#lOrd button', c).forEach(x => x.onclick = () => { UI.ordLetras = x.dataset.o; col1Letras(c); });
+  $$('.item', c).forEach(el => el.onclick = () => { UI.sel = aprMusica(ITENS[el.dataset.id]); document.body.classList.remove('lista'); col1Letras(c); pintarCol2(); });
+}
+function editarMusica(m, depois){
+  const d = m ? m.dados : { titulo: '', autor: '', tom: '', tags: [], letra: '', tema: '' };
+  abrirModal(`<div class="cab"><h2>${m ? 'Editar música' : 'Nova música'}</h2></div><div class="corpo">
+    <div class="lin" style="flex-wrap:nowrap"><div style="flex:2"><label class="rot">Título</label><input class="campo" id="mTit" value="${esc(d.titulo)}"></div><div style="flex:1.4"><label class="rot">Autor / ministério</label><input class="campo" id="mAut" value="${esc(d.autor)}"></div><div style="width:70px"><label class="rot">Tom</label><input class="campo" id="mTom" value="${esc(d.tom)}"></div></div>
+    <div class="lin" style="flex-wrap:nowrap"><div style="flex:1"><label class="rot">Etiquetas (separe por vírgula)</label><input class="campo" id="mTags" value="${esc((d.tags || []).join(', '))}" placeholder="adoração, ceia, rápida"></div><div style="flex:1"><label class="rot">Tema desta música</label><select class="campo" id="mTema"><option value="">Padrão das letras</option>${lista('tema').map(t => `<option value="${t.id}" ${d.tema === t.id ? 'selected' : ''}>${esc(t.dados.nome)}</option>`).join('')}</select></div></div>
+    <label class="rot">Letra — uma linha em branco separa os slides. Para nomear um bloco, escreva numa linha sozinha: [Coro], [Verso 2], [Ponte]</label>
+    <textarea class="campo" id="mLetra" style="min-height:300px;font-size:14px">${esc(d.letra)}</textarea>
+    <div class="kbd" id="mConta" style="margin-top:6px"></div>
+    </div><div class="pe">${m ? '<button class="bt perigo" id="mApagar" style="margin-right:auto">Apagar</button>' : ''}<button class="bt" data-f>Cancelar</button><button class="bt pri" id="mOk">Salvar</button></div>`, c => {
+    const conta = () => { const n = slidesDaLetra($('#mLetra', c).value).length; $('#mConta', c).textContent = `${n} slide${n === 1 ? '' : 's'} · até ${cfg().linhas} linhas por slide (muda em ⚙ Ajustes)`; };
+    $('#mLetra', c).oninput = conta; conta(); setTimeout(() => { if (!c.contains(document.activeElement)) $(m ? '#mLetra' : '#mTit', c).focus(); }, 50);
+    $('#mOk', c).onclick = () => {
+      const tit = $('#mTit', c).value.trim(); if (!tit) return aviso('Dê um título à música.');
+      const dados = { titulo: tit, autor: $('#mAut', c).value.trim(), tom: $('#mTom', c).value.trim(), tags: $('#mTags', c).value.split(',').map(x => x.trim()).filter(Boolean), letra: $('#mLetra', c).value.replace(/\r/g, '').trim(), tema: $('#mTema', c).value };
+      let r; if (m){ m.dados = dados; r = gravar(m); } else r = novo('musica', dados);
+      fecharModal();
+      if (UI.aba === 'letras'){ UI.sel = aprMusica(r); }
+      else if (UI.sel && UI.sel.ref === r.id && UI.sel.culto){ const cu = ITENS[UI.sel.culto.id]; UI.sel = aprDoItem(cu.dados.itens[UI.sel.culto.pos], cu, UI.sel.culto.pos); }
+      pintarTudo(); depois && depois(r);
+    };
+    const ap = $('#mApagar', c); if (ap) ap.onclick = () => { if (confirm(`Apagar “${d.titulo}”?`)){ apagarItem(m.id); UI.sel = null; fecharModal(); pintarTudo(); } };
+  }, true);
+}
+
+/* ---------- Bíblia ---------- */
+function col1Biblia(c){
+  if (!SIGLAS.length){
+    c.innerHTML = `<div class="cab"><h2>Bíblia</h2></div><div class="vazio"><b>Nenhuma Bíblia neste aparelho</b>Importe o EPUB de uma Bíblia que você possui (NAA, NVI, ARA, ARC…). O texto fica só neste aparelho.<br><br><button class="bt pri" id="bImp">📖 Importar Bíblia (EPUB)</button></div>`;
+    $('#bImp', c).onclick = importarBiblia; return;
+  }
+  const L = LIVRO[UI.livro];
+  c.innerHTML = `<div class="cab"><h2>Bíblia</h2><select class="campo" id="bSig" style="width:auto;padding:7px 10px">${SIGLAS.map(s => `<option ${s === LOCAL.sigla ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select><button class="ico" id="bImp" title="Importar outra Bíblia">＋</button></div>
+    <div class="busca"><input class="campo" id="bRef" placeholder="Digite: Jo 3.16-21, Sl 23, Rm 8…"></div>
+    <div class="rolar">
+      <span class="rot">Capítulos de ${esc(L.nome)}</span><div class="caps">${Array.from({ length: L.caps }, (_, i) => `<button data-c="${i + 1}" class="${UI.cap === i + 1 ? 'on' : ''}">${i + 1}</button>`).join('')}</div>
+      <span class="rot">Antigo Testamento</span><div class="livros">${LIVROS.slice(0, 39).map(([id, , ab]) => `<button data-l="${id}" class="${UI.livro === id ? 'on' : ''}">${ab}</button>`).join('')}</div>
+      <span class="rot">Novo Testamento</span><div class="livros">${LIVROS.slice(39).map(([id, , ab]) => `<button data-l="${id}" class="nt ${UI.livro === id ? 'on' : ''}">${ab}</button>`).join('')}</div>
+    </div>`;
+  $('#bSig', c).onchange = e => { gravarLocal({ sigla: e.target.value }); abrirCapitulo(); };
+  $('#bImp', c).onclick = importarBiblia;
+  const ref = $('#bRef', c);
+  ref.onkeydown = e => { if (e.key !== 'Enter') return; const r = lerRef(ref.value); if (!r) return aviso('Referência não reconhecida. Ex.: Jo 3.16-21'); UI.livro = r.livro; UI.cap = r.cap; UI.faixa = r.a ? [r.a, r.b] : null; col1Biblia(c); abrirCapitulo(true); };
+  $$('[data-l]', c).forEach(b => b.onclick = () => { UI.livro = b.dataset.l; UI.cap = 1; UI.faixa = null; col1Biblia(c); if (LIVRO[UI.livro].caps === 1) abrirCapitulo(); });
+  $$('[data-c]', c).forEach(b => b.onclick = () => { UI.cap = +b.dataset.c; UI.faixa = null; col1Biblia(c); abrirCapitulo(); });
+}
+async function abrirCapitulo(projetarFaixa){
+  if (UI.aba !== 'biblia' || !SIGLAS.length) return;
+  const sg = LOCAL.sigla || SIGLAS[0], vs = await capitulo(sg, UI.livro, UI.cap);
+  if (!vs){ UI.sel = { titulo: nomeRef(UI.livro, UI.cap), sub: sg, slides: [] }; pintarCol2(); return aviso('Capítulo não encontrado nesta Bíblia.'); }
+  const f = UI.faixa, sel = f ? vs.filter(([n]) => n >= f[0] && n <= f[1]) : vs;
+  const slides = slidesDaBiblia(UI.livro, UI.cap, sel.length ? sel : vs, sg);
+  UI.sel = { chave: `biblia:${sg}:${UI.livro}:${UI.cap}:${f ? f.join('-') : ''}`, tipo: 'biblia', titulo: nomeRef(UI.livro, UI.cap, f && f[0], f && f[1]), sub: sg, slides,
+    biblia: { livro: UI.livro, cap: UI.cap, a: f ? f[0] : null, b: f ? f[1] : null, sigla: sg, versos: sel.length ? sel : vs } };
+  pintarCol2();
+  if (projetarFaixa && f) projetar(UI.sel, 0);
+}
+
+/* ---------- mídia ---------- */
+let MIDIA_LOCAL = new Set();
+async function col1Midia(c){
+  MIDIA_LOCAL = await T.Midia.ids();
+  const ms = lista('midia').sort((a, b) => (b.dados.criado || '').localeCompare(a.dados.criado || ''));
+  c.innerHTML = `<div class="cab"><h2>Mídia<small>Imagens e vídeos</small></h2><button class="bt pri" id="mEnv">＋ Enviar</button></div>
+    <div class="rolar"><div class="gmid">${ms.map(m => `<div class="m ${UI.sel && UI.sel.ref === m.id ? 'sel' : ''}" data-id="${m.id}" style="background-image:url('${m.dados.thumb || ''}')"><span>${esc(m.dados.nome)}</span><i>${m.dados.tipo === 'video' ? '▶ ' : ''}${MIDIA_LOCAL.has(m.id) ? 'aqui' : esc(m.dados.aparelho || 'outro aparelho')}</i></div>`).join('')}</div>
+    ${ms.length ? '' : '<div class="vazio"><b>Nenhuma mídia</b>Envie imagens (avisos, fundos) e vídeos (abertura, contagem regressiva). Ficam guardados neste computador; o telão aberto aqui toca direto, sem internet.</div>'}
+    <p class="kbd" style="margin-top:12px">“aqui” = o arquivo está neste aparelho. Para tocar no telão, envie a mídia pelo computador que está ligado ao telão.</p></div>`;
+  $('#mEnv', c).onclick = enviarMidias;
+  $$('.m', c).forEach(el => el.onclick = () => { UI.sel = aprMidia(ITENS[el.dataset.id]); document.body.classList.remove('lista'); $$('.m', c).forEach(x => x.classList.toggle('sel', x === el)); pintarCol2(); });
+}
+function miniatura(arq, tipo){
+  return new Promise(ok => {
+    const desenha = (fonte, w, h) => { const cv = document.createElement('canvas'), k = 320 / Math.max(w, h); cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.getContext('2d').drawImage(fonte, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', .62)); };
+    const url = URL.createObjectURL(arq);
+    if (tipo === 'imagem'){ const i = new Image(); i.onload = () => { desenha(i, i.naturalWidth, i.naturalHeight); URL.revokeObjectURL(url); }; i.onerror = () => ok(''); i.src = url; }
+    else { const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = url; v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); }; v.onseeked = () => { desenha(v, v.videoWidth, v.videoHeight); URL.revokeObjectURL(url); }; v.onerror = () => ok(''); setTimeout(() => ok(''), 8000); }
+  });
+}
+function enviarMidias(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'image/*,video/*';
+  inp.onchange = async () => {
+    const fs = [...inp.files]; if (!fs.length) return;
+    const msg = aviso(`Guardando ${fs.length} arquivo(s)…`, 0);
+    for (const f of fs){
+      const tipo = f.type.startsWith('video') ? 'video' : 'imagem', id = uuid();
+      try { await T.Midia.guardar(id, f, f.name, tipo); }
+      catch { aviso('Não consegui guardar ' + f.name + ' (falta espaço?).'); continue; }
+      const thumb = await miniatura(f, tipo);
+      novo('midia', { nome: f.name.replace(/\.[^.]+$/, ''), tipo, tamanho: f.size, thumb, aparelho: LOCAL.aparelho, criado: agora() }, id);
+    }
+    msg.remove(); aviso('Mídias guardadas neste aparelho ✓'); pintarCol1();
+  };
+  inp.click();
+}
+
+/* ---------- temas ---------- */
+function col1Temas(c){
+  const ts = lista('tema'), cf = cfg();
+  if (!UI.temaSel || !ITENS[UI.temaSel] || ITENS[UI.temaSel].apagado) UI.temaSel = (ts[0] || {}).id;
+  const usos = id => [cf.temaLetras === id && 'Letras', cf.temaBiblia === id && 'Bíblia', cf.temaTexto === id && 'Textos'].filter(Boolean);
+  c.innerHTML = `<div class="cab"><h2>Temas<small>Aparência do telão</small></h2><button class="bt pri" id="tNovo">＋ Novo</button></div>
+    <div class="rolar">${ts.map(t => { const f = t.dados.fundo || {}, bg = f.tipo === 'cor' ? f.cor : f.tipo === 'midia' ? `#000 url('${(ITENS[f.id] && ITENS[f.id].dados.thumb) || ''}') center/cover` : (T.FUNDOS[f.tipo] || T.FUNDOS.aurora).css; return `<div class="item ${UI.temaSel === t.id ? 'sel' : ''}" data-id="${t.id}"><div class="mini" style="background:${bg};font:700 11px '${t.dados.fonte}';color:${t.dados.cor}">Aa</div><div class="tx"><b>${esc(t.dados.nome)}</b>${usos(t.id).length ? `<div class="tags">${usos(t.id).map(u => `<span class="tag">${u}</span>`).join('')}</div>` : '<small>não usado por padrão</small>'}</div></div>`; }).join('')}</div>`;
+  $('#tNovo', c).onclick = () => { const r = novo('tema', Object.assign({}, T.TEMA_PADRAO, { nome: 'Novo tema' })); UI.temaSel = r.id; pintarTudo(); };
+  $$('.item', c).forEach(el => el.onclick = () => { UI.temaSel = el.dataset.id; pintarCol1(); pintarCol2(); });
+}
+let prevTema = null;
+function col2Tema(c){
+  const r = ITENS[UI.temaSel]; if (!r){ c.innerHTML = '<div class="vazio">Crie um tema.</div>'; return; }
+  const t = T.tema(r.dados), cf = cfg();
+  const tog = (k, rot) => `<div class="tog"><span>${rot}</span><button class="sw ${t[k] ? 'on' : ''}" data-tog="${k}"></button></div>`;
+  const seg = (k, ops) => `<div class="seg" data-seg="${k}">${ops.map(([v, n]) => `<button data-v="${v}" class="${t[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const ms = lista('midia');
+  c.innerHTML = `<div class="cab"><h2><input class="campo" id="tNome" value="${esc(t.nome)}" style="font-size:17px;font-weight:700;padding:6px 10px;max-width:340px"></h2>
+      <button class="bt" id="tDup">Duplicar</button><button class="bt perigo" id="tApag">Apagar</button></div>
+    <div id="editor">
+      <div class="esq">
+        <div class="tela169" id="tPrev"></div>
+        <div class="lin"><span class="kbd">Usar este tema por padrão em:</span>
+          <button class="bt ${cf.temaLetras === r.id ? 'on' : ''}" data-uso="temaLetras">Letras</button><button class="bt ${cf.temaBiblia === r.id ? 'on' : ''}" data-uso="temaBiblia">Bíblia</button><button class="bt ${cf.temaTexto === r.id ? 'on' : ''}" data-uso="temaTexto">Textos</button>
+          <div class="seg" id="tAmostra" style="margin-left:auto"><button data-a="letra" class="${UI.amostra !== 'biblia' ? 'on' : ''}">Amostra: letra</button><button data-a="biblia" class="${UI.amostra === 'biblia' ? 'on' : ''}">versículo</button></div></div>
+        <div><span class="rot">Fundos dinâmicos</span><div class="gfun">${Object.entries(T.FUNDOS).map(([k, f]) => `<div class="f ${t.fundo.tipo === k ? 'on' : ''}" data-f="${k}" style="background:${f.css}"><span>${f.nome}</span></div>`).join('')}
+          <div class="f ${t.fundo.tipo === 'cor' ? 'on' : ''}" data-f="cor" style="background:${t.fundo.cor || '#14213d'}"><span>Cor sólida</span></div></div>
+          ${t.fundo.tipo === 'cor' ? `<div class="lin" style="margin-top:8px"><span class="kbd">Cor do fundo</span><input type="color" id="tCorF" value="${t.fundo.cor || '#14213d'}"></div>` : ''}
+          ${ms.length ? `<span class="rot">Suas imagens e vídeos</span><div class="gfun">${ms.map(m => `<div class="f ${t.fundo.tipo === 'midia' && t.fundo.id === m.id ? 'on' : ''}" data-m="${m.id}" style="background:#000 url('${m.dados.thumb || ''}')"><span>${m.dados.tipo === 'video' ? '▶ ' : ''}${esc(m.dados.nome)}</span></div>`).join('')}</div>` : '<p class="kbd">Envie imagens ou vídeos na aba Mídia para usar como fundo.</p>'}
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="rot">Fonte</span><select class="campo" id="tFonte">${T.FONTES.map(f => `<option ${f === t.fonte ? 'selected' : ''} style="font-family:'${f}'">${f}</option>`).join('')}</select>
+        <span class="rot">Peso</span>${seg('peso', [[400, 'Normal'], [600, 'Médio'], [700, 'Negrito'], [800, 'Forte']])}
+        <span class="rot">Tamanho · <b id="vTam">${t.tam}</b></span><input type="range" id="tTam" min="3" max="14" step=".2" value="${t.tam}" style="width:100%">
+        <span class="rot">Entrelinha · <b id="vEl">${t.entrelinha}</b></span><input type="range" id="tEl" min="1" max="1.8" step=".02" value="${t.entrelinha}" style="width:100%">
+        <div class="lin" style="margin-top:10px"><span class="kbd">Cor do texto</span><input type="color" id="tCor" value="${t.cor}"></div>
+        <span class="rot">Alinhamento</span>${seg('alinh', [['left', '⟸ Esq.'], ['center', '≡ Centro'], ['right', 'Dir. ⟹']])}
+        <span class="rot">Posição</span>${seg('pos', [['topo', 'Topo'], ['centro', 'Centro'], ['base', 'Base']])}
+        <span class="rot">Efeitos</span>
+        ${tog('sombra', 'Sombra')}${tog('contorno', 'Contorno')}${t.contorno ? `<div class="lin"><span class="kbd">Cor do contorno</span><input type="color" id="tCorC" value="${t.corContorno}"></div>` : ''}
+        ${tog('caixa', 'Caixa atrás do texto')}${t.caixa ? `<span class="rot">Opacidade da caixa</span><input type="range" id="tCx" min="0" max="1" step=".05" value="${t.caixaOpac}" style="width:100%">` : ''}
+        ${tog('caixaAlta', 'TUDO EM MAIÚSCULAS')}${tog('rodape', 'Rodapé (referência / título)')}
+        <span class="rot">Escurecer o fundo · <b id="vEsc">${Math.round(t.escurecer * 100)}%</b></span><input type="range" id="tEsc" min="0" max=".8" step=".05" value="${t.escurecer}" style="width:100%">
+        <span class="rot">Margens · <b id="vMar">${t.margem}</b></span><input type="range" id="tMar" min="2" max="18" step="1" value="${t.margem}" style="width:100%">
+        <span class="rot">Transição · <b id="vTr">${t.transicao} ms</b></span><input type="range" id="tTr" min="0" max="1500" step="50" value="${t.transicao}" style="width:100%">
+      </div>
+    </div>`;
+  prevTema = T.montar($('#tPrev', c), 'preview');
+  const amostra = () => UI.amostra === 'biblia'
+    ? { tipo: 'biblia', texto: 'Lâmpada para os meus pés é a tua palavra e luz para o meu caminho.', rodape: 'Salmos 119.105 · exemplo' }
+    : { tipo: 'letra', texto: 'Tua palavra é lâmpada\npara os meus pés,\nluz que me guia\nno meu caminho', rodape: 'Exemplo de letra' };
+  const ver = () => prevTema.aplicar({ atual: { slides: [amostra()], idx: 0 }, tema: r.dados });
+  ver();
+  const salvar = (repintar) => {
+    gravar(r); ver();
+    if (AO.temaId === r.id){ clearTimeout(salvar.t); salvar.t = setTimeout(publicar, 250); }
+    if (repintar){ col2Tema(c); pintarCol1(); }
+  };
+  const set = (k, v, repintar) => { r.dados = Object.assign({}, r.dados, { [k]: v }); salvar(repintar); };
+  $('#tNome', c).oninput = e => { r.dados.nome = e.target.value; gravar(r); clearTimeout(col2Tema.t); col2Tema.t = setTimeout(pintarCol1, 500); };
+  $('#tFonte', c).onchange = e => set('fonte', e.target.value);
+  const rng = (id, k, lab, fmt) => { $(id, c).oninput = e => { const v = +e.target.value; $(lab, c).textContent = fmt ? fmt(v) : v; set(k, v); }; };
+  rng('#tTam', 'tam', '#vTam'); rng('#tEl', 'entrelinha', '#vEl'); rng('#tEsc', 'escurecer', '#vEsc', v => Math.round(v * 100) + '%'); rng('#tMar', 'margem', '#vMar'); rng('#tTr', 'transicao', '#vTr', v => v + ' ms');
+  $('#tCor', c).oninput = e => set('cor', e.target.value);
+  const cc = $('#tCorC', c); if (cc) cc.oninput = e => set('corContorno', e.target.value);
+  const cx = $('#tCx', c); if (cx) cx.oninput = e => set('caixaOpac', +e.target.value);
+  const cf2 = $('#tCorF', c); if (cf2) cf2.oninput = e => set('fundo', { tipo: 'cor', cor: e.target.value });
+  $$('[data-tog]', c).forEach(b => b.onclick = () => set(b.dataset.tog, !t[b.dataset.tog], true));
+  $$('[data-seg]', c).forEach(s => $$('button', s).forEach(b => b.onclick = () => { const v = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; set(s.dataset.seg, v, true); }));
+  $$('[data-f]', c).forEach(el => el.onclick = () => set('fundo', el.dataset.f === 'cor' ? { tipo: 'cor', cor: t.fundo.cor || '#14213d' } : { tipo: el.dataset.f }, true));
+  $$('[data-m]', c).forEach(el => el.onclick = () => { const m = ITENS[el.dataset.m]; set('fundo', { tipo: 'midia', id: m.id, video: m.dados.tipo === 'video' }, true); });
+  $$('[data-uso]', c).forEach(b => b.onclick = () => { mudarCfg({ [b.dataset.uso]: r.id }); col2Tema(c); pintarCol1(); publicar(); });
+  $$('#tAmostra button', c).forEach(b => b.onclick = () => { UI.amostra = b.dataset.a; col2Tema(c); });
+  $('#tDup', c).onclick = () => { const n = novo('tema', Object.assign({}, r.dados, { nome: r.dados.nome + ' (cópia)' })); UI.temaSel = n.id; pintarTudo(); };
+  $('#tApag', c).onclick = () => { if (lista('tema').length < 2) return aviso('Deixe pelo menos um tema.'); if (confirm(`Apagar o tema “${r.dados.nome}”?`)){ apagarItem(r.id); UI.temaSel = null; pintarTudo(); } };
+}
+
+/* ---------- avisos e texto livre ---------- */
+function col1Avisos(c){
+  const cron = AO.cron;
+  c.innerHTML = `<div class="cab"><h2>Avisos<small>Palco, letreiro e cronômetro</small></h2></div><div class="rolar">
+    <span class="rot">Mensagem para o palco (só no monitor de retorno)</span>
+    <textarea class="campo" id="aMsg" style="min-height:70px" placeholder="Ex.: Repetir o coro">${esc(AO.aviso && AO.aviso.texto || '')}</textarea>
+    <div class="lin" style="margin-top:6px"><button class="bt pri" id="aEnv">Enviar ao palco</button><button class="bt" id="aLimpa">Apagar</button></div>
+    <div class="lin" style="margin-top:6px">${['Repetir o coro', 'Mais uma vez', 'Faltam 5 minutos', 'Pode encerrar', 'Chamar o pastor'].map(x => `<button class="bt" data-rap="${esc(x)}" style="font-size:12px;padding:6px 9px">${esc(x)}</button>`).join('')}</div>
+    <span class="rot" style="margin-top:18px">Letreiro correndo no alto do telão</span>
+    <textarea class="campo" id="aLet" style="min-height:60px" placeholder="Ex.: Estacionamento: o carro placa ABC-1234 está bloqueando a saída">${esc(AO.letreiro && AO.letreiro.texto || '')}</textarea>
+    <div class="lin" style="margin-top:6px"><select class="campo" id="aVel" style="width:auto"><option value=".6">Lento</option><option value="1" selected>Normal</option><option value="1.6">Rápido</option></select><button class="bt pri" id="aLetOn">Mostrar</button><button class="bt" id="aLetOff">Ocultar</button></div>
+    <span class="rot" style="margin-top:18px">Cronômetro do palco</span>
+    <div class="lin"><button class="bt" id="aCron">${cron && cron.inicio ? '⟲ Recomeçar' : '▶ Iniciar'}</button><input class="campo" id="aMin" type="number" min="1" max="180" value="${lerLS('lc.min', 40)}" style="width:76px"><button class="bt" id="aReg">⏱ Contagem</button><button class="bt" id="aPara">■ Parar</button></div>
+    <p class="kbd">${cron ? (cron.alvo ? 'Contagem regressiva ativa no palco.' : 'Cronômetro contando no palco.') : 'O cronômetro aparece no monitor de retorno (Palco).'}</p>
+  </div>`;
+  const msg = t => { AO.aviso = t ? { texto: t } : null; publicar(); aviso(t ? 'Mensagem enviada ao palco.' : 'Mensagem apagada do palco.', 1800); };
+  $('#aEnv', c).onclick = () => msg($('#aMsg', c).value.trim());
+  $('#aLimpa', c).onclick = () => { $('#aMsg', c).value = ''; msg(''); };
+  $$('[data-rap]', c).forEach(b => b.onclick = () => { $('#aMsg', c).value = b.dataset.rap; msg(b.dataset.rap); });
+  $('#aLetOn', c).onclick = () => { const t = $('#aLet', c).value.trim(); if (!t) return; AO.letreiro = { texto: t, vel: +$('#aVel', c).value }; publicar(); };
+  $('#aLetOff', c).onclick = () => { AO.letreiro = null; publicar(); };
+  $('#aCron', c).onclick = () => { AO.cron = { inicio: Date.now() }; publicar(); col1Avisos(c); };
+  $('#aReg', c).onclick = () => { const m = +$('#aMin', c).value || 5; gravarLS('lc.min', m); AO.cron = { alvo: Date.now() + m * 60000 }; publicar(); col1Avisos(c); };
+  $('#aPara', c).onclick = () => { AO.cron = null; publicar(); col1Avisos(c); };
+}
+function col2Texto(c){
+  const tx = UI.texto;
+  c.innerHTML = `<div class="cab"><h2>Texto livre<small>Escreva e projete na hora</small></h2><button class="bt" id="xCulto">＋ Culto</button></div>
+    <div class="rolar"><input class="campo" id="xTit" placeholder="Título (opcional)" value="${esc(tx.titulo)}">
+    <textarea class="campo" id="xTx" style="min-height:150px;margin-top:8px" placeholder="Uma linha em branco separa um slide do outro.">${esc(tx.texto)}</textarea>
+    <span class="rot">Slides — clique para projetar</span><div id="slides"></div></div>`;
+  const pintar = () => {
+    UI.texto = { titulo: $('#xTit', c).value, texto: $('#xTx', c).value }; gravarLS('lc.textoLivre', UI.texto);
+    UI.sel = { chave: 'texto:livre', tipo: 'texto', titulo: UI.texto.titulo || 'Texto livre', slides: slidesDoTexto(UI.texto.texto) };
+    $('#slides', c).innerHTML = UI.sel.slides.map((s, i) => `<div class="sl" data-i="${i}"><div class="r"><span>${i + 1}</span></div>${esc(s.texto)}</div>`).join('') || '<div class="kbd">—</div>';
+    $$('#slides .sl', c).forEach(el => el.onclick = () => projetar(UI.sel, +el.dataset.i));
+    marcarVivo();
+  };
+  $('#xTit', c).oninput = pintar; $('#xTx', c).oninput = pintar; pintar();
+  $('#xCulto', c).onclick = () => { if (!UI.texto.texto.trim()) return aviso('Escreva o texto.'); adicionarAoCulto({ tipo: 'texto', titulo: UI.texto.titulo || UI.texto.texto.trim().split('\n')[0].slice(0, 40), texto: UI.texto.texto }); };
+}
+
+/* ---------- modal ---------- */
+function abrirModal(html, montar, larga){
+  const m = $('#modal'), cx = $('.caixa', m); cx.className = 'caixa painel' + (larga ? ' larga' : ''); cx.innerHTML = html; m.classList.add('on');
+  $$('[data-f]', cx).forEach(b => b.onclick = fecharModal);
+  montar && montar(cx);
+}
+function fecharModal(){ $('#modal').classList.remove('on'); $('#modal .caixa').innerHTML = ''; }
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') fecharModal(); });
+
+/* ---------- saídas: telão, palco, OBS ---------- */
+const base = () => location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+const link = p => base() + p + '?sala=' + encodeURIComponent(cfg().sala || '');
+let janTelao = null;
+$('#bTelao').onclick = async () => {
+  let feat = 'popup=yes,width=1280,height=720';
+  try {
+    if ('getScreenDetails' in window){
+      const sd = await window.getScreenDetails();
+      const outra = sd.screens.find(s => s !== sd.currentScreen) || null;
+      if (outra) feat = `popup=yes,left=${outra.availLeft},top=${outra.availTop},width=${outra.availWidth},height=${outra.availHeight}`;
+      else aviso('Só encontrei uma tela. Ligue o projetor/TV como “tela estendida” no Windows (tecla ⊞ + P → Estender).', 7000);
+    }
+  } catch {}
+  janTelao = window.open(link('telao.html'), 'clarion-telao', feat);
+  if (!janTelao) aviso('O navegador bloqueou a janela. Permita pop-ups para este site.', 6000);
+  else setTimeout(() => publicar(), 1500);
+};
+$('#bPalco').onclick = () => window.open(link('palco.html'), 'clarion-palco', 'popup=yes,width=1280,height=720');
+$('#bObs').onclick = () => {
+  const u = link('obs.html');
+  abrirModal(`<div class="cab"><h2>Letras e versículos no OBS / vMix</h2></div><div class="corpo">
+    <p>No OBS: <b>Fontes → ＋ → Navegador</b>. Cole este endereço, largura <b>1920</b>, altura <b>1080</b>. O fundo fica transparente e o texto aparece numa faixa embaixo.</p>
+    <div class="lin"><input class="campo" readonly value="${esc(u)}" style="flex:1"><button class="bt pri" id="mCop">Copiar</button></div>
+    <p class="kbd" style="margin-top:12px">O endereço não muda quando o IP da rede muda: ele usa a sala <b>${esc(cfg().sala)}</b>.</p></div>
+    <div class="pe"><button class="bt" data-f>Fechar</button></div>`, c => { $('#mCop', c).onclick = () => { navigator.clipboard.writeText(u).then(() => aviso('Endereço copiado ✓')); }; });
+};
+
+/* ---------- ajustes ---------- */
+$('#bAjustes').onclick = ajustes; $('#bSala').onclick = ajustes;
+async function ajustes(){
+  await atualizarSiglas();
+  const c0 = cfg(), u = sb && (await sb.auth.getUser()).data.user;
+  abrirModal(`<div class="cab"><h2>Ajustes</h2></div><div class="corpo">
+    <span class="rot">Sala — liga este aparelho ao telão, ao palco e ao OBS</span>
+    <div class="lin"><input class="campo" id="jSala" value="${esc(c0.sala)}" style="flex:1;font-weight:700;letter-spacing:.15em;text-transform:uppercase"><button class="bt" id="jNova">Gerar nova</button></div>
+    <p class="kbd">Todos os aparelhos com a mesma conta usam a mesma sala automaticamente: o iPad vira controle remoto do computador da igreja.</p>
+    <span class="rot">Endereços</span>
+    ${[['Telão', 'telao.html'], ['Palco (monitor de retorno)', 'palco.html'], ['OBS / vMix', 'obs.html']].map(([n, p]) => `<div class="lin" style="margin-bottom:6px"><span style="width:170px" class="kbd">${n}</span><input class="campo" readonly value="${esc(link(p))}" style="flex:1;font-size:12px"><button class="bt" data-cop="${esc(link(p))}">Copiar</button></div>`).join('')}
+    <div class="lin" style="flex-wrap:nowrap;margin-top:6px"><div style="flex:1"><span class="rot">Linhas por slide (letras)</span><select class="campo" id="jLin">${[2, 3, 4, 5, 6, 8].map(n => `<option ${+c0.linhas === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div style="flex:1"><span class="rot">Versículos por slide</span><select class="campo" id="jVer">${[1, 2, 3].map(n => `<option ${+c0.versPorSlide === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <span class="rot">Bíblias neste aparelho</span>
+    <div>${SIGLAS.map(s => `<span class="chip" style="margin:0 6px 6px 0">${esc(s)} <button class="bt" data-rmb="${esc(s)}" style="padding:2px 7px;font-size:11px">remover</button></span>`).join('') || '<span class="kbd">Nenhuma.</span>'} <button class="bt" id="jImp">📖 Importar EPUB</button></div>
+    <span class="rot">Nome deste aparelho</span><input class="campo" id="jAp" value="${esc(LOCAL.aparelho)}">
+    <span class="rot">Conta</span><div class="lin"><span class="kbd" style="flex:1">${u ? esc(u.email) : 'Não conectado'}</span>${u ? '<button class="bt" id="jSair">Sair</button>' : '<button class="bt" id="jEntrar">Entrar</button>'}<button class="bt" id="jSync">Sincronizar agora</button></div>
+    <span class="rot">App</span><div class="lin"><span class="kbd" style="flex:1">Clarion v${VERSAO}</span><button class="bt" id="jVerif">Verificar atualização</button><button class="bt pri" id="jAtu">⟳ Atualizar app</button></div>
+    </div><div class="pe"><button class="bt" data-f>Cancelar</button><button class="bt pri" id="jOk">Salvar</button></div>`, c => {
+    $('#jNova', c).onclick = () => { $('#jSala', c).value = novaSala(); };
+    $$('[data-cop]', c).forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.cop).then(() => aviso('Copiado ✓')));
+    $$('[data-rmb]', c).forEach(b => b.onclick = async () => { if (confirm(`Remover a Bíblia ${b.dataset.rmb} deste aparelho?`)){ await PVBiblia.apagar(b.dataset.rmb); await atualizarSiglas(); fecharModal(); ajustes(); } });
+    $('#jImp', c).onclick = () => { fecharModal(); importarBiblia(); };
+    const sair = $('#jSair', c); if (sair) sair.onclick = async () => { await sb.auth.signOut(); uid = null; fecharModal(); mostrarLogin(); };
+    const ent = $('#jEntrar', c); if (ent) ent.onclick = () => { fecharModal(); mostrarLogin(); };
+    $('#jSync', c).onclick = () => sincronizar(true);
+    $('#jVerif', c).onclick = () => verificarVersao(true);
+    $('#jAtu', c).onclick = atualizarApp;
+    $('#jOk', c).onclick = () => {
+      const s = $('#jSala', c).value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (s.length < 4) return aviso('A sala precisa de pelo menos 4 letras ou números.');
+      const mudouSlides = +$('#jLin', c).value !== +c0.linhas || +$('#jVer', c).value !== +c0.versPorSlide;
+      mudarCfg({ sala: s, linhas: +$('#jLin', c).value, versPorSlide: +$('#jVer', c).value });
+      gravarLocal({ aparelho: $('#jAp', c).value.trim() || LOCAL.aparelho });
+      ligarSala(); fecharModal();
+      if (mudouSlides){ UI.sel = null; if (UI.aba === 'biblia') abrirCapitulo(); }
+      pintarTudo();
+    };
+  });
+}
+
+/* ---------- tema claro/escuro ---------- */
+function aplicarModo(m){ document.documentElement.dataset.tema = m; $('#bTema').textContent = m === 'escuro' ? '☀' : '☾'; $('#bTema').title = m === 'escuro' ? 'Modo claro' : 'Modo escuro'; gravarLS('lc.modo', m); }
+aplicarModo(lerLS('lc.modo', 'escuro'));
+$('#bTema').onclick = () => aplicarModo(document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro');
+
+/* ---------- versão e atualização ---------- */
+$$('[data-versao]').forEach(e => e.textContent = 'v' + VERSAO);
+let avisouVersao = null;
+async function verificarVersao(manual){
+  try {
+    const r = await fetch('index.html?nc=' + Date.now(), { cache: 'no-store' });
+    const m = (await r.text()).match(/const VERSAO = '([^']+)'/), v = m && m[1];
+    if (v && v !== VERSAO){ if (manual || avisouVersao !== v){ avisouVersao = v; aviso(`Nova versão do Clarion disponível (v${v}).`, 0, { rotulo: 'Atualizar agora', fazer: atualizarApp }); } }
+    else if (manual) aviso(`Você já está na versão mais nova (v${VERSAO}).`);
+  } catch { if (manual) aviso('Sem internet para verificar agora.'); }
+}
+async function atualizarApp(){
+  try { lig && lig.enviar({ t: 'recarregar' }, true); } catch {}
+  try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } catch {}
+  try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch {}
+  location.reload();
+}
+$('#bAtualizar').onclick = atualizarApp;
+$('#bSync').onclick = () => sincronizar(true);
+
+/* ---------- controles ---------- */
+$('#bProx').onclick = () => avancar(1); $('#bAnt').onclick = () => avancar(-1);
+$('#bPreto').onclick = () => alternar('blackout'); $('#bLimpo').onclick = () => alternar('limpo'); $('#bTirar').onclick = tirar;
+let tocando = true;
+$('#vPlay').onclick = () => { tocando = !tocando; cmdVideo(tocando ? 'play' : 'pause'); $('#vPlay').textContent = tocando ? '❚❚ Pausar' : '▶ Tocar'; };
+$('#vIni').onclick = () => { tocando = true; cmdVideo('reiniciar'); $('#vPlay').textContent = '❚❚ Pausar'; };
+$('#vPos').onchange = e => { const v = prevVivo && prevVivo.video; const dur = (v && v.duration) || 0; if (dur) cmdVideo('seek', e.target.value / 1000 * dur); };
+$('#vVol').oninput = e => cmdVideo('vol', e.target.value / 100);
+setInterval(() => { const v = prevVivo && prevVivo.video; if (v && v.duration && !$('#vPos').matches(':active') && !vistos.telao){ $('#vPos').value = Math.round(v.currentTime / v.duration * 1000); $('#vTempo').textContent = fmtT(v.currentTime) + ' / ' + fmtT(v.duration); } }, 1000);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').classList.contains('on')){ fecharModal(); return; } });
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,select') || $('#modal').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(k)){ e.preventDefault(); avancar(1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)){ e.preventDefault(); avancar(-1); }
+  else if (k === 'b' || k === 'B' || k === '.'){ e.preventDefault(); alternar('blackout'); }
+  else if (k === 'c' || k === 'C'){ e.preventDefault(); alternar('limpo'); }
+  else if (k === 'Escape'){ if (AO.blackout || AO.limpo){ AO.blackout = AO.limpo = false; publicar(); } }
+});
+
+/* ---------- início ---------- */
+(async function iniciar(){
+  // temas iniciais: só depois de baixar da nuvem (para não sobrescrever os da igreja); sem conta, cria já
+  if (localStorage.getItem('lc.ult') || !window.supabase) temasIniciais();
+  await atualizarSiglas();
+  pintarTudo();
+  pintarChips();
+  if (UI.aba === 'biblia') abrirCapitulo();
+  await iniciarNuvem();
+  if (!cfg().sala && !navigator.onLine) mudarCfg({ sala: novaSala() });
+  ligarSala();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  setTimeout(verificarVersao, 5000); setInterval(verificarVersao, 30 * 60 * 1000);
+  // se o operador tinha algo no ar, avisa os telões abertos neste computador
+  if (AO.seq) lig.enviar({ t: 'estado', estado: AO }, true);
+})();
+</script>
+</body>
+</html>
