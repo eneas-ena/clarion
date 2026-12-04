@@ -44,7 +44,7 @@ button{cursor:pointer}
 .pt.ok{background:var(--ok);box-shadow:0 0 0 3px #2fbf7133}.pt.erro{background:var(--perigo)}.pt.pend{background:#f0b429}
 #menuLista{display:none}
 /* ---------- grade ---------- */
-#grade{display:grid;grid-template-columns:290px minmax(0,1fr) 400px;gap:10px;padding:10px;height:calc(100% - 66px - env(safe-area-inset-top))}
+#grade{--c1:290px;--c3:400px;display:grid;grid-template-columns:var(--c1) 10px minmax(0,1fr) 10px var(--c3);gap:0;padding:10px;height:calc(100% - 66px - env(safe-area-inset-top))}
 #col1,#col2,#col3{min-height:0;display:flex;flex-direction:column}
 .cab{display:flex;align-items:center;gap:8px;padding:14px 16px 10px}
 .cab h2{margin:0;font-size:19px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -85,8 +85,12 @@ textarea.campo{resize:vertical;min-height:90px;line-height:1.5}
 .tag:nth-child(2n){background:#7b4fe022;color:#a98bff}
 .tag:nth-child(3n){background:#c9a22722;color:#d8b443}
 /* slides */
-#slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.sl{position:relative;padding:12px 14px 14px;border-radius:14px;background:var(--painel2);border:1.5px solid var(--borda);cursor:pointer;min-height:96px;white-space:pre-line;font-size:13.5px;line-height:1.45;transition:transform .08s}
+#slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card,230px),1fr));gap:10px}
+.divisor{position:relative;cursor:col-resize;touch-action:none}
+.divisor::after{content:'';position:absolute;top:50%;left:50%;width:4px;height:46px;border-radius:4px;background:var(--painel3);transform:translate(-50%,-50%);transition:height .15s,background .15s}
+.divisor:hover::after,.divisor.ativo::after{background:var(--ac1);height:90px}
+.tamcard{width:90px;accent-color:var(--ac1)}
+.sl{position:relative;padding:12px 14px 14px;border-radius:14px;background:var(--painel2);border:1.5px solid var(--borda);cursor:pointer;min-height:96px;white-space:pre-line;font-size:calc(var(--card,230px) * .059);line-height:1.45;transition:transform .08s}
 .sl:hover{border-color:var(--sub)}
 .sl:active{transform:scale(.985)}
 .sl .r{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--sub);margin-bottom:6px;letter-spacing:.03em;text-transform:uppercase}
@@ -165,8 +169,10 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
 #login .ver{font-size:11px;text-align:center;color:#9A9384;margin-top:6px}
 .kbd{font-size:11px;color:var(--sub)}
 /* ---------- telas menores (iPad em pé, celular) ---------- */
-@media (max-width:1250px){ #grade{grid-template-columns:260px minmax(0,1fr) 340px} #editor{grid-template-columns:1fr} }
+@media (max-width:1250px){ #grade{--c1:260px;--c3:340px} #editor{grid-template-columns:1fr} }
 @media (max-width:980px){
+  .divisor,.tamcard{display:none}
+  #grade{gap:10px}
   body{overflow:auto}
   #grade{display:flex;flex-direction:column;height:auto}
   #col3{order:-1}
@@ -207,7 +213,9 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
 
 <main id="grade">
   <aside id="col1" class="painel"></aside>
+  <div class="divisor" data-d="1" title="Arraste para ajustar · dois cliques voltam ao padrão"></div>
   <section id="col2" class="painel"></section>
+  <div class="divisor" data-d="3" title="Arraste para ajustar · dois cliques voltam ao padrão"></div>
   <section id="col3" class="painel">
     <div class="cab"><span class="pt ok" id="ptVivo"></span><h2 id="vivoTit">Ao vivo<small id="vivoSub">Nada no telão</small></h2></div>
     <div id="vivoBox">
@@ -245,7 +253,7 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
 <script src="tela.js"></script>
 <script>
 'use strict';
-const VERSAO = '0.1.3';
+const VERSAO = '0.1.4';
 const T = ClarionTela;
 const SUPA_URL = T.SUPA_URL, SUPA_KEY = T.SUPA_KEY;
 
@@ -615,9 +623,10 @@ function pintarCol2(){
   if (a.tipo === 'musica' && UI.aba === 'culto') acoes.push('<button class="bt" id="c2Edit">✎ Letra</button>');
   if (UI.aba !== 'culto') acoes.push('<button class="bt" id="c2Culto">＋ Culto</button>');
   if (UI.aba === 'midia') acoes.push('<button class="bt perigo" id="c2Apagar">Apagar</button>');
-  c.innerHTML = `<div class="cab"><h2>${esc(a.titulo)}<small>${esc(a.sub || '')} · ${a.slides.length} slide${a.slides.length === 1 ? '' : 's'}</small></h2>${acoes.join('')}</div>
+  c.innerHTML = `<div class="cab"><h2>${esc(a.titulo)}<small>${esc(a.sub || '')} · ${a.slides.length} slide${a.slides.length === 1 ? '' : 's'}</small></h2><input type="range" class="tamcard" id="c2Tam" min="150" max="440" step="10" value="${CARD}" title="Tamanho dos cartões">${acoes.join('')}</div>
     <div class="rolar"><div id="slides">${a.slides.map((s, i) => `<div class="sl ${/coro|refr/i.test(s.rotulo) ? 'coro' : ''} ${s.fora ? 'fora' : ''}" data-i="${i}"><div class="r"><span>${i + 1}${s.rotulo ? ' · ' + esc(s.rotulo) : ''}</span></div>${s.tipo === 'midia' ? `<div class="th" style="background-image:url('${s.thumb || ''}')"></div>` : s.tipo === 'pagina' ? `<div class="th" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#cfd6ea;font-size:12px;text-align:center;padding:10px"><b style="font-size:26px">🌐</b>Telão mostra a página do projetor<br><span style="opacity:.6;word-break:break-all">${esc(s.url)}</span></div>` : esc(s.texto)}</div>`).join('') || '<div class="vazio">Sem slides. ' + (a.tipo === 'musica' ? 'Edite a música e cole a letra.' : '') + '</div>'}</div></div>`;
   $$('#slides .sl', c).forEach(el => el.onclick = () => projetar(UI.sel, +el.dataset.i));
+  $('#c2Tam', c).oninput = e => { CARD = +e.target.value; $('#grade').style.setProperty('--card', CARD + 'px'); gravarLS('lc.card', CARD); };
   const ed = $('#c2Edit', c); if (ed) ed.onclick = () => editarMusica(ITENS[a.ref]);
   const cu = $('#c2Culto', c); if (cu) cu.onclick = () => adicionarAoCulto(itemDaSelecao());
   const ap = $('#c2Apagar', c); if (ap) ap.onclick = () => { if (confirm('Apagar esta mídia?')){ apagarItem(a.ref); T.Midia.apagar(a.ref); UI.sel = null; pintarTudo(); } };
@@ -747,11 +756,13 @@ function col1Letras(c){
   let ms = lista('musica').filter(m => !q || semAc(m.dados.titulo + ' ' + (m.dados.autor || '') + ' ' + (m.dados.tags || []).join(' ') + ' ' + (m.dados.letra || '')).includes(q));
   const ord = UI.ordLetras || 'az';
   ms.sort(ord === 'mais' ? (a, b) => ((vz[b.id] || {}).q || 0) - ((vz[a.id] || {}).q || 0) : ord === 'rec' ? (a, b) => ((vz[b.id] || {}).ult || '').localeCompare((vz[a.id] || {}).ult || '') : (a, b) => a.dados.titulo.localeCompare(b.dados.titulo));
-  c.innerHTML = `<div class="cab"><h2>Letras<small>${lista('musica').length} músicas</small></h2><button class="bt pri" id="lNova">＋ Nova</button></div>
+  c.innerHTML = `<div class="cab"><h2>Letras<small>${lista('musica').length} músicas</small></h2><button class="bt" id="lImp" title="Importar letras de arquivos TXT, DOCX ou PDF">⤓ Importar</button><button class="bt pri" id="lNova">＋ Nova</button></div>
     <div class="busca"><input class="campo" id="lBusca" placeholder="Buscar título, autor, trecho…" value="${esc(UI.busca)}"></div>
     <div style="padding:0 12px 8px"><div class="seg" id="lOrd"><button data-o="az" class="${ord === 'az' ? 'on' : ''}">A–Z</button><button data-o="mais" class="${ord === 'mais' ? 'on' : ''}">Mais tocadas</button><button data-o="rec" class="${ord === 'rec' ? 'on' : ''}">Recentes</button></div></div>
     <div class="rolar">${ms.map(m => { const v = vz[m.id]; return `<div class="item ${UI.sel && UI.sel.ref === m.id ? 'sel' : ''}" data-id="${m.id}" data-chave="musica:${m.id}"><div class="tx"><b>${esc(m.dados.titulo)}</b><small>${esc(m.dados.autor || '')}${m.dados.tom ? ' · tom ' + esc(m.dados.tom) : ''}${v ? ` · ${v.q}× · última ${new Date(v.ult).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}` : ''}</small>${(m.dados.tags || []).length ? `<div class="tags">${m.dados.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}</div></div>`; }).join('') || `<div class="vazio"><b>${q ? 'Nada encontrado' : 'Nenhuma música ainda'}</b>${q ? '' : 'Cadastre as músicas do repertório da igreja: cole a letra e o app monta os slides.'}</div>`}</div>`;
   $('#lNova', c).onclick = () => editarMusica(null);
+  $('#lImp', c).onclick = escolherArquivosLetras;
+  c.ondragover = e => { e.preventDefault(); }; c.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files.length) importarLetras([...e.dataTransfer.files]); };
   const b = $('#lBusca', c); b.oninput = () => { UI.busca = b.value; col1Letras(c); }; if (foco){ b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
   $$('#lOrd button', c).forEach(x => x.onclick = () => { UI.ordLetras = x.dataset.o; col1Letras(c); });
   $$('.item', c).forEach(el => el.onclick = () => { UI.sel = aprMusica(ITENS[el.dataset.id]); document.body.classList.remove('lista'); col1Letras(c); pintarCol2(); });
@@ -977,6 +988,148 @@ function col2Texto(c){
   };
   $('#xTit', c).oninput = pintar; $('#xTx', c).oninput = pintar; pintar();
   $('#xCulto', c).onclick = () => { if (!UI.texto.texto.trim()) return aviso('Escreva o texto.'); adicionarAoCulto({ tipo: 'texto', titulo: UI.texto.titulo || UI.texto.texto.trim().split('\n')[0].slice(0, 40), texto: UI.texto.texto }); };
+}
+
+/* ---------- colunas ajustáveis e tamanho dos cartões ---------- */
+let CARD = lerLS('lc.card', 230);
+(function colunas(){
+  const g = $('#grade'), L = lerLS('lc.colunas', null);
+  g.style.setProperty('--card', CARD + 'px');
+  if (L){ g.style.setProperty('--c1', L.c1 + 'px'); g.style.setProperty('--c3', L.c3 + 'px'); }
+  const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  $$('.divisor').forEach(d => {
+    d.addEventListener('pointerdown', e => {
+      e.preventDefault(); d.setPointerCapture(e.pointerId); d.classList.add('ativo');
+      const r = g.getBoundingClientRect(), pad = 10;
+      const mover = ev => {
+        let n1 = $('#col1').offsetWidth, n3 = $('#col3').offsetWidth;
+        if (d.dataset.d === '1') n1 = lim(ev.clientX - r.left - pad - 5, 200, 720);
+        else n3 = lim(r.right - pad - ev.clientX - 5, 260, 1100);
+        if (r.width - 2 * pad - 20 - n1 - n3 < 320) return;      // o meio nunca fica estreito demais
+        g.style.setProperty('--c1', n1 + 'px'); g.style.setProperty('--c3', n3 + 'px');
+      };
+      const fim = () => { d.classList.remove('ativo'); d.removeEventListener('pointermove', mover); gravarLS('lc.colunas', { c1: $('#col1').offsetWidth, c3: $('#col3').offsetWidth }); prevVivo && prevVivo.reajustar(); };
+      d.addEventListener('pointermove', mover); d.addEventListener('pointerup', fim, { once: true }); d.addEventListener('pointercancel', fim, { once: true });
+    });
+    d.addEventListener('dblclick', () => { g.style.removeProperty('--c1'); g.style.removeProperty('--c3'); localStorage.removeItem('lc.colunas'); setTimeout(() => prevVivo && prevVivo.reajustar(), 50); });
+  });
+})();
+
+/* ---------- importar letras (TXT, DOCX, PDF) ---------- */
+function escolherArquivosLetras(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = '.txt,.text,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  inp.onchange = () => { if (inp.files.length) importarLetras([...inp.files]); };
+  inp.click();
+}
+const desfazEnt = t => t.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);/gi, (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[e.toLowerCase()] || (e[1] === 'x' || e[1] === 'X' ? String.fromCodePoint(parseInt(e.slice(2), 16)) : String.fromCodePoint(+e.slice(1)))));
+function textoDoDocx(buf){
+  const z = fflate.unzipSync(new Uint8Array(buf), { filter: f => f.name === 'word/document.xml' });
+  if (!z['word/document.xml']) throw new Error('docx');
+  const xml = new TextDecoder().decode(z['word/document.xml']);
+  const corpo = xml.slice(xml.indexOf('<w:body'));
+  return corpo.split(/<w:p(?=[ >\/])/).slice(1).map(p => {
+    p = p.replace(/<w:tab\/>/g, ' ').replace(/<w:(br|cr)\b[^>]*\/>/g, '<w:t>\n</w:t>');
+    return desfazEnt([...p.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map(m => m[1]).join(''));
+  }).join('\n');
+}
+let _pdfjs = null;
+async function textoDoPdf(buf){
+  if (!_pdfjs){ _pdfjs = await import('./pdf.min.mjs'); _pdfjs.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.mjs'; }
+  const doc = await _pdfjs.getDocument({ data: new Uint8Array(buf) }).promise, saida = [];
+  for (let n = 1; n <= doc.numPages; n++){
+    const pg = await doc.getPage(n), tc = await pg.getTextContent();
+    const linhas = [];
+    for (const it of tc.items){
+      if (!it.str && !it.hasEOL) continue;
+      const y = it.transform[5], h = it.height || Math.abs(it.transform[3]) || 10;
+      let l = linhas.find(x => Math.abs(x.y - y) < h * .5);
+      if (!l){ l = { y, h, partes: [] }; linhas.push(l); }
+      l.partes.push({ x: it.transform[4], s: it.str });
+    }
+    linhas.sort((a, b) => b.y - a.y);
+    const passos = linhas.slice(1).map((l, i) => linhas[i].y - l.y).filter(v => v > 0).sort((a, b) => a - b);
+    const normal = passos.length ? passos[Math.floor(passos.length / 3)] : 14;
+    linhas.forEach((l, i) => {
+      if (i && linhas[i - 1].y - l.y > normal * 1.55) saida.push('');      // espaço maior = linha em branco (troca de bloco)
+      saida.push(l.partes.sort((a, b) => a.x - b.x).map(p => p.s).join('').replace(/\s+/g, ' ').trim());
+    });
+    saida.push('');
+  }
+  return saida.join('\n');
+}
+// separa as músicas de um texto: "---" entre elas; Título:, Autor:, Tom:, Etiquetas: no começo
+function musicasDoTexto(texto, nomeArquivo){
+  const blocos = String(texto || '').replace(/\r/g, '').replace(/ /g, ' ').split(/^[ \t]*[-–—_]{3,}[ \t]*$/m);
+  const unico = blocos.length === 1, out = [];
+  for (const b of blocos){
+    let ls = b.split('\n').map(x => x.replace(/\s+$/, ''));
+    while (ls.length && !ls[0].trim()) ls.shift();
+    if (!ls.length) continue;
+    const meta = {};
+    let m;
+    while (ls.length && (m = ls[0].match(/^\s*(t[ií]tulo|nome|autor|artista|minist[eé]rio|tom|etiquetas|tags)\s*:\s*(.*)$/i))){
+      const k = semAc(m[1]); const v = m[2].trim();
+      if (/^(titulo|nome)$/.test(k)) meta.titulo = v; else if (/^(autor|artista|ministerio)$/.test(k)) meta.autor = v; else if (k === 'tom') meta.tom = v; else meta.tags = v.split(',').map(x => x.trim()).filter(Boolean);
+      ls.shift(); while (ls.length && !ls[0].trim() && ls.length > 1 && /^\s*\w+\s*:/.test(ls[1] || '')) ls.shift();
+    }
+    while (ls.length && !ls[0].trim()) ls.shift();
+    if (!meta.titulo){
+      // sem "Título:": a 1ª linha é o título quando vem sozinha (seguida de linha em branco); senão, o nome do arquivo
+      if (ls.length > 2 && ls[0].trim().length <= 70 && !ls[1].trim()){ meta.titulo = ls.shift().trim(); while (ls.length && !ls[0].trim()) ls.shift(); }
+      else if (unico && nomeArquivo) meta.titulo = nomeArquivo.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim();
+      else meta.titulo = (ls[0] || 'Sem título').trim().slice(0, 70);
+    }
+    const letra = ls.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (letra) out.push({ titulo: meta.titulo, autor: meta.autor || '', tom: meta.tom || '', tags: meta.tags || [], letra });
+  }
+  return out;
+}
+async function importarLetras(arquivos){
+  const msg = aviso('Lendo ' + arquivos.length + ' arquivo(s)…', 0), achadas = [], falhas = [];
+  for (const f of arquivos){
+    try {
+      const ext = (f.name.split('.').pop() || '').toLowerCase(), buf = await f.arrayBuffer();
+      let t;
+      if (ext === 'docx') t = textoDoDocx(buf);
+      else if (ext === 'pdf') t = await textoDoPdf(buf);
+      else if (ext === 'doc') throw new Error('doc');
+      else if (ext === 'mufl') throw new Error('mufl');
+      else t = new TextDecoder(/�/.test(new TextDecoder().decode(buf)) ? 'windows-1252' : 'utf-8').decode(buf);
+      const ms = musicasDoTexto(t, f.name);
+      if (!ms.length) falhas.push(f.name + ' (sem letra reconhecida)');
+      ms.forEach(m => achadas.push(Object.assign(m, { arquivo: f.name })));
+    } catch (e) {
+      falhas.push(f.name + ({ doc: ' (.doc antigo: salve como .docx)', mufl: ' (formato fechado do Holyrics)', docx: ' (DOCX inválido)' }[e.message] || ' (não consegui ler)'));
+    }
+  }
+  msg.remove();
+  if (!achadas.length) return aviso('Nenhuma letra encontrada. ' + falhas.join('; '), 8000);
+  const existe = m => lista('musica').find(x => semAc(x.dados.titulo).trim() === semAc(m.titulo).trim());
+  abrirModal(`<div class="cab"><h2>Importar letras<small>${achadas.length} música(s) encontrada(s)${falhas.length ? ' · não li: ' + esc(falhas.join('; ')) : ''}</small></h2></div>
+    <div class="corpo"><p class="kbd">Confira os títulos (dá para corrigir aqui). Músicas com o mesmo título de uma já cadastrada vêm marcadas para pular.</p>
+    ${achadas.map((m, i) => { const ja = existe(m), n = slidesDaLetra(m.letra).length; return `<div class="item" style="cursor:default;align-items:flex-start;border-color:var(--borda)">
+      <input type="checkbox" data-ok="${i}" ${ja ? '' : 'checked'} style="margin-top:12px;width:18px;height:18px;accent-color:var(--ac1)">
+      <div class="tx"><div class="lin" style="flex-wrap:nowrap"><input class="campo" data-tit="${i}" value="${esc(m.titulo)}" style="flex:2;padding:7px 10px;font-weight:600"><input class="campo" data-aut="${i}" value="${esc(m.autor)}" placeholder="Autor" style="flex:1;padding:7px 10px"></div>
+      <small style="margin-top:5px">${n} slide${n === 1 ? '' : 's'} · ${esc(m.arquivo)} · “${esc(m.letra.split('\n')[0].slice(0, 60))}…”</small>
+      ${ja ? `<div class="lin" style="margin-top:6px"><span class="kbd" style="color:#f0b429">Já existe “${esc(ja.dados.titulo)}”.</span><select class="campo" data-dup="${i}" style="width:auto;padding:5px 8px;font-size:12px"><option value="pular">Pular</option><option value="trocar">Substituir a letra</option><option value="nova">Criar outra</option></select></div>` : ''}</div></div>`; }).join('')}
+    </div><div class="pe"><button class="bt" data-f>Cancelar</button><button class="bt pri" id="mImp">Importar</button></div>`, c => {
+    const conta = () => { const n = $$('[data-ok]', c).filter(x => x.checked).length; $('#mImp', c).textContent = `Importar ${n} música${n === 1 ? '' : 's'}`; $('#mImp', c).disabled = !n; };
+    $$('[data-ok]', c).forEach(x => x.onchange = conta);
+    $$('[data-dup]', c).forEach(x => x.onchange = () => { $(`[data-ok="${x.dataset.dup}"]`, c).checked = x.value !== 'pular'; conta(); });
+    conta();
+    $('#mImp', c).onclick = () => {
+      let novas = 0, trocadas = 0;
+      achadas.forEach((m, i) => {
+        if (!$(`[data-ok="${i}"]`, c).checked) return;
+        const dados = { titulo: $(`[data-tit="${i}"]`, c).value.trim() || m.titulo, autor: $(`[data-aut="${i}"]`, c).value.trim(), tom: m.tom, tags: m.tags, letra: m.letra, tema: '' };
+        const ja = existe(m), dup = $(`[data-dup="${i}"]`, c);
+        if (ja && dup && dup.value === 'trocar'){ ja.dados = Object.assign({}, ja.dados, { letra: dados.letra, autor: dados.autor || ja.dados.autor }); gravar(ja); trocadas++; }
+        else { novo('musica', dados); novas++; }
+      });
+      fecharModal(); UI.aba = 'letras'; gravarLS('lc.aba', 'letras'); pintarTudo();
+      aviso(`${novas} música(s) importada(s)${trocadas ? `, ${trocadas} atualizada(s)` : ''} ✓`, 5000);
+    };
+  }, true);
 }
 
 /* ---------- sermão (Pregador Visual) ---------- */

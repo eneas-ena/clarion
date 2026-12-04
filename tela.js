@@ -6,7 +6,7 @@
 // ============================================================
 (function () {
   'use strict';
-  const VERSAO = '0.1.3';
+  const VERSAO = '0.1.4';
   const SUPA_URL = 'https://ghjbljypxksubmcsvaig.supabase.co';
   const SUPA_KEY = 'sb_publishable_qXCYqg1WdmelY9D1mptZXg_U8NdoKby';
 
