@@ -153,6 +153,14 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
 #modal .caixa{width:100%;max-width:620px;max-height:92vh;display:flex;flex-direction:column}
 #modal .caixa.larga{max-width:860px}
 #modal .corpo{padding:0 18px 16px;overflow-y:auto}
+.ajuda details{border:1px solid var(--borda);border-radius:12px;margin-bottom:8px;background:var(--painel2)}
+.ajuda summary{cursor:pointer;padding:11px 14px;font-weight:700;list-style:none}
+.ajuda summary::-webkit-details-marker{display:none}
+.ajuda summary::before{content:'▸ ';color:var(--ac1)}
+.ajuda details[open] summary::before{content:'▾ '}
+.ajuda .tx{padding:0 16px 12px;color:var(--sub);font-size:13.5px;line-height:1.6}
+.ajuda .tx b{color:var(--txt)}
+.ajuda code{background:var(--painel3);padding:1px 6px;border-radius:6px;font-size:12.5px}
 #modal .pe{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid var(--borda)}
 #toasts{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{pointer-events:auto;background:#121a31;color:#fff;border:1px solid #2ec4b655;border-radius:13px;padding:11px 15px;font-size:13.5px;box-shadow:0 10px 30px #0007;display:flex;align-items:center;gap:12px;max-width:min(560px,92vw)}
@@ -207,6 +215,7 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
     <button class="ico" id="bTema" title="Modo claro/escuro">☾</button>
     <button class="ico" id="bAtualizar" title="Atualizar o app">⟳</button>
     <span class="versao" data-versao></span>
+    <button class="ico" id="bAjuda" title="Ajuda">?</button>
     <button class="ico" id="bAjustes" title="Ajustes">⚙</button>
   </div>
 </header>
@@ -253,7 +262,7 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
 <script src="tela.js"></script>
 <script>
 'use strict';
-const VERSAO = '0.1.4';
+const VERSAO = '0.1.5';
 const T = ClarionTela;
 const SUPA_URL = T.SUPA_URL, SUPA_KEY = T.SUPA_KEY;
 
@@ -1259,6 +1268,23 @@ async function ajustes(){
     };
   });
 }
+
+/* ---------- ajuda ---------- */
+const AJUDA = [
+  ['Primeiros passos', `<b>1.</b> Entre com o seu e-mail e senha (o mesmo login dos outros apps).<br><b>2.</b> No PC da igreja, ligue o projetor como <b>tela estendida</b> (Windows: tecla ⊞ + P → Estender).<br><b>3.</b> Clique em <b>🖥 Abrir telão</b>. Na primeira vez, o Chrome pede permissão para usar as telas: clique em Permitir. O telão abre sozinho na segunda tela; clique nele uma vez para a tela cheia.<br><b>4.</b> Para fechar, use o mesmo botão (vira <b>✕ Fechar telão</b>).`],
+  ['Durante o culto: botões e atalhos', `<b>Próximo / Anterior</b>: avançam os slides; no fim de um item do culto, passam para o próximo item.<br><b>■ Tela preta</b> (tecla <code>B</code> ou <code>.</code>): apaga tudo. <b>◌ Só o fundo</b> (tecla <code>C</code>): esconde o texto e mantém a posição. <b>✕ Tirar</b>: tira o item do telão.<br>Teclado e passador de slides: <code>→</code> <code>espaço</code> <code>PageDown</code> avançam; <code>←</code> <code>PageUp</code> voltam; <code>Esc</code> desfaz tela preta/só o fundo.`],
+  ['Culto (programação)', `Monte a ordem do culto com <b>♪ Música</b>, <b>📖 Bíblia</b>, <b>🖼 Mídia</b>, <b>✎ Texto</b> e <b>🌐 Sermão</b>. Use ▲▼ para reordenar. Ao criar um culto, dá para copiar a programação de um anterior. As observações do culto não aparecem no telão.`],
+  ['Letras e importação', `Uma <b>linha em branco</b> separa os slides. Para dar nome a um bloco, escreva numa linha sozinha <code>[Coro]</code>, <code>[Verso 2]</code>, <code>[Ponte]</code>.<br><b>⤓ Importar</b> aceita TXT, DOCX e PDF (vários de uma vez, ou arraste para a lista). Num arquivo, separe as músicas com uma linha <code>---</code> e, se quiser, comece cada uma com <code>Título:</code>, <code>Autor:</code>, <code>Tom:</code>, <code>Etiquetas:</code>. Arquivos .mufl do Holyrics não abrem (formato fechado).`],
+  ['Bíblia', `Importe o <b>EPUB</b> de uma Bíblia que você possui (NAA, NVI, ARA, ARC…). O texto fica só naquele aparelho — importe uma vez no PC da igreja. Digite a referência (<code>Jo 3.16-21</code>) e Enter para projetar, ou escolha livro e capítulo. Versículos por slide: em ⚙ Ajustes.`],
+  ['Mídia e fundos', `Imagens, GIFs e vídeos ficam guardados <b>no computador onde foram enviados</b>. Envie pelo PC ligado ao telão. Em <b>Temas</b>, eles aparecem em “Suas imagens e vídeos” para usar como fundo (vídeo de fundo toca sem som, em repetição).`],
+  ['Temas', `Fonte, tamanho, cores, sombra, contorno, caixa atrás do texto, posição e fundo. Escolha qual tema vale para <b>Letras</b>, <b>Bíblia</b> e <b>Textos</b>. Uma música pode ter tema próprio (no editor da música).`],
+  ['Avisos, letreiro e cronômetro', `<b>Mensagem para o palco</b>: aparece só no monitor de retorno. <b>Letreiro</b>: corre no alto do telão e some sozinho depois de passar as vezes escolhidas; para parar antes, use <b>■ Parar letreiro</b> na coluna Ao vivo. <b>Cronômetro</b>: conta o tempo ou faz contagem regressiva no palco.`],
+  ['Sermão (Pregador Visual)', `Na aba <b>Sermão</b>, digite o código de 6 letras do projetor do Pregador Visual e clique em <b>▶ Projetar o sermão</b>. O telão mostra os slides que você troca no iPad. Para voltar às letras, clique num slide de música ou em ✕ Tirar.`],
+  ['Palco, OBS e iPad', `<b>🎤 Palco</b>: monitor de retorno (atual, próximo, hora, cronômetro, recados). Abre numa terceira tela, ou em outro aparelho pelo endereço em ⚙ Ajustes.<br><b>⧉ Link OBS</b>: fonte de navegador 1920×1080 com fundo transparente.<br><b>iPad como controle</b>: entre com a mesma conta; os aparelhos usam a mesma <b>sala</b> e o iPad passa a mudar o telão do PC.`],
+  ['Iluminação (Lumikit)', `O Clarion poderá acionar as cenas do <b>Lumikit SHOW</b> (só no PC Windows da igreja). Para testar a ligação:<br><b>1.</b> No Lumikit: <b>Opções → Opções gerais… → “Aceitar conexões remotas”</b>.<br><b>2.</b> No Chrome do mesmo PC, abra a <a href="luz-teste.html" target="_blank" style="color:var(--ac1)">página de teste de iluminação</a>.<br><b>3.</b> Clique em “Testar conexão” e acione uma cena. Se o Chrome pedir acesso à rede local, permita.<br><b>4.</b> Mande ao Claude a foto da área “Resultado”.`],
+  ['Atualizar o app', `Quando sai versão nova, aparece o aviso <b>Atualizar agora</b>. Também dá para clicar em <b>⟳</b> no topo. Confira o número da versão ao lado.`]
+];
+$('#bAjuda').onclick = () => abrirModal(`<div class="cab"><h2>Ajuda do Clarion<small>v${VERSAO}</small></h2></div><div class="corpo ajuda">${AJUDA.map(([t, h], i) => `<details ${i === 0 ? 'open' : ''}><summary>${t}</summary><div class="tx">${h}</div></details>`).join('')}</div><div class="pe"><a href="luz-teste.html" target="_blank" class="bt" style="text-decoration:none;color:inherit;margin-right:auto">💡 Teste de iluminação</a><button class="bt pri" data-f>Fechar</button></div>`, null, true);
 
 /* ---------- tema claro/escuro ---------- */
 function aplicarModo(m){ document.documentElement.dataset.tema = m; $('#bTema').textContent = m === 'escuro' ? '☀' : '☾'; $('#bTema').title = m === 'escuro' ? 'Modo claro' : 'Modo escuro'; gravarLS('lc.modo', m); }
