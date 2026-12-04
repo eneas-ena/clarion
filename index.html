@@ -242,7 +242,7 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
 <script src="tela.js"></script>
 <script>
 'use strict';
-const VERSAO = '0.1.0';
+const VERSAO = '0.1.1';
 const T = ClarionTela;
 const SUPA_URL = T.SUPA_URL, SUPA_KEY = T.SUPA_KEY;
 
@@ -971,22 +971,46 @@ $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') fe
 /* ---------- saídas: telão, palco, OBS ---------- */
 const base = () => location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
 const link = p => base() + p + '?sala=' + encodeURIComponent(cfg().sala || '');
-let janTelao = null;
-$('#bTelao').onclick = async () => {
-  let feat = 'popup=yes,width=1280,height=720';
+let janTelao = null, janPalco = null, telaDoTelao = null;
+const aberta = j => !!(j && !j.closed);
+// procura uma tela livre: nem a do operador, nem as que já estão em uso
+async function telaLivre(evitar){
   try {
-    if ('getScreenDetails' in window){
-      const sd = await window.getScreenDetails();
-      const outra = sd.screens.find(s => s !== sd.currentScreen) || null;
-      if (outra) feat = `popup=yes,left=${outra.availLeft},top=${outra.availTop},width=${outra.availWidth},height=${outra.availHeight}`;
-      else aviso('Só encontrei uma tela. Ligue o projetor/TV como “tela estendida” no Windows (tecla ⊞ + P → Estender).', 7000);
-    }
-  } catch {}
+    if (!('getScreenDetails' in window)) return { sd: null, tela: null };
+    const sd = await window.getScreenDetails();
+    const tela = sd.screens.find(s => s !== sd.currentScreen && !evitar.includes(s.label + s.left + 'x' + s.top)) || null;
+    return { sd, tela };
+  } catch { return { sd: null, tela: null }; }
+}
+const chaveTela = s => s ? s.label + s.left + 'x' + s.top : null;
+const posicao = t => `popup=yes,left=${t.availLeft},top=${t.availTop},width=${t.availWidth},height=${t.availHeight}`;
+function pintarSaidas(){
+  $('#bTelao').innerHTML = aberta(janTelao) ? '✕ Fechar telão' : '🖥 Abrir telão';
+  $('#bTelao').classList.toggle('pri', !aberta(janTelao));
+  $('#bPalco').innerHTML = aberta(janPalco) ? '✕ Fechar palco' : '🎤 Palco';
+}
+setInterval(pintarSaidas, 1000);
+$('#bTelao').onclick = async () => {
+  if (aberta(janTelao)){ janTelao.close(); janTelao = null; telaDoTelao = null; pintarSaidas(); return; }
+  let feat = 'popup=yes,width=1280,height=720';
+  const { sd, tela } = await telaLivre([]);
+  if (tela){ feat = posicao(tela); telaDoTelao = chaveTela(tela); }
+  else if (sd) aviso('Só encontrei uma tela. Ligue o projetor/TV como “tela estendida” no Windows (tecla ⊞ + P → Estender).', 7000);
   janTelao = window.open(link('telao.html'), 'clarion-telao', feat);
   if (!janTelao) aviso('O navegador bloqueou a janela. Permita pop-ups para este site.', 6000);
   else setTimeout(() => publicar(), 1500);
+  pintarSaidas();
 };
-$('#bPalco').onclick = () => window.open(link('palco.html'), 'clarion-palco', 'popup=yes,width=1280,height=720');
+$('#bPalco').onclick = async () => {
+  if (aberta(janPalco)){ janPalco.close(); janPalco = null; pintarSaidas(); return; }
+  const { sd, tela } = await telaLivre(aberta(janTelao) && telaDoTelao ? [telaDoTelao] : []);
+  let feat = 'popup=yes,width=1280,height=720';
+  if (tela) feat = posicao(tela);
+  else if (sd) aviso('Não há uma terceira tela neste computador: o palco abriu numa janela comum. Para o monitor do palco, abra o endereço do Palco (⚙ Ajustes) em outro aparelho: TV com navegador, notebook ou tablet.', 9000);
+  janPalco = window.open(link('palco.html'), 'clarion-palco', feat);
+  if (!janPalco) aviso('O navegador bloqueou a janela. Permita pop-ups para este site.', 6000);
+  pintarSaidas();
+};
 $('#bObs').onclick = () => {
   const u = link('obs.html');
   abrirModal(`<div class="cab"><h2>Letras e versículos no OBS / vMix</h2></div><div class="corpo">
