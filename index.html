@@ -19,6 +19,7 @@ html[data-tema=escuro]{--bg:#070b17;--fundo:radial-gradient(70% 60% at 85% 0%,#2
 html[data-tema=claro]{--bg:#eef1f8;--fundo:radial-gradient(70% 60% at 85% 0%,#7b4fe022,transparent 70%),radial-gradient(60% 60% at 0% 100%,#2ec4b622,transparent 70%),#eef1f8;
   --painel:rgba(255,255,255,.86);--painel2:rgba(15,27,51,.04);--painel3:rgba(15,27,51,.08);--borda:rgba(15,27,51,.1);--txt:#16213d;--sub:#5d6886;--sombra:0 14px 40px rgba(20,30,60,.12);--campo:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;touch-action:manipulation}
 body{background:var(--fundo);background-attachment:fixed;color:var(--txt);font:14px/1.4 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -219,6 +220,7 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
         <div class="lin" style="margin-top:4px"><span class="kbd">Volume</span><input type="range" id="vVol" min="0" max="100" value="100" style="flex:1"></div>
       </div>
     </div>
+    <div class="prox" id="letVivo" hidden style="display:flex;align-items:center;gap:10px;color:var(--txt);background:#b4231f22;border:1px solid #d2561c66"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📢 <span id="letVivoTx"></span></span><button class="bt" id="bLetPara" style="padding:5px 10px">■ Parar letreiro</button></div>
     <div class="prox" id="proxBox"><b>PRÓXIMO</b><span id="proxTx">—</span></div>
     <div class="saidas">
       <div class="chips" id="chips"></div>
@@ -243,7 +245,7 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
 <script src="tela.js"></script>
 <script>
 'use strict';
-const VERSAO = '0.1.2';
+const VERSAO = '0.1.3';
 const T = ClarionTela;
 const SUPA_URL = T.SUPA_URL, SUPA_KEY = T.SUPA_KEY;
 
@@ -554,6 +556,7 @@ function ligarSala(){
 function receber(m){
   if (m.t === 'pedir'){ if (AO.seq) lig.enviar({ t: 'estado', estado: AO }); }
   else if (m.t === 'estado' && m.estado && (m.estado.seq || 0) > (AO.seq || 0)){ AO = m.estado; gravarLS('lc.aovivo', AO); pintarAoVivo(); marcarVivo(); }
+  else if (m.t === 'letreiroFim') fimLetreiro(m.id);
   else if (m.t === 'oi'){ vistos[m.papel] = Date.now(); pintarChips(); }
   else if (m.t === 'videoPos'){ const p = $('#vPos'); if (m.dur && !p.matches(':active')) p.value = Math.round(m.pos / m.dur * 1000); $('#vTempo').textContent = fmtT(m.pos) + ' / ' + fmtT(m.dur); }
   else if (m.t === 'video' && prevVivo) prevVivo.comandoVideo(m);
@@ -565,13 +568,14 @@ function pintarChips(){
 }
 setInterval(pintarChips, 5000);
 function pintarAoVivo(){
-  if (!prevVivo) prevVivo = T.montar($('#prevVivo'), 'preview');
+  if (!prevVivo) prevVivo = T.montar($('#prevVivo'), 'preview', { aoFimLetreiro: fimLetreiro });
   prevVivo.aplicar(AO);
   const a = AO.atual, s = a && a.slides[a.idx];
   $('#vivoTit').innerHTML = `${esc(a ? a.titulo : 'Ao vivo')}<small>${a ? `${a.idx + 1} de ${a.slides.length}` + (s && s.rotulo ? ' · ' + esc(s.rotulo) : '') : 'Nada no telão'}${AO.blackout ? ' · TELA PRETA' : AO.limpo ? ' · só o fundo' : ''}</small>`;
   $('#ptVivo').className = 'pt ' + (AO.blackout ? '' : a ? 'ok' : 'pend');
   $('#bPreto').classList.toggle('on', !!AO.blackout); $('#bLimpo').classList.toggle('on', !!AO.limpo);
   $('#proxTx').textContent = AO.proximo || '—';
+  const lt = $('#letVivo'); lt.hidden = !AO.letreiro; if (AO.letreiro) $('#letVivoTx').textContent = AO.letreiro.texto;
   const ehVideo = s && s.tipo === 'midia' && s.midia && s.midia.tipo === 'video';
   $('#vid').classList.toggle('on', !!ehVideo);
 }
@@ -925,6 +929,12 @@ function col2Tema(c){
 }
 
 /* ---------- avisos e texto livre ---------- */
+const LET = Object.assign({ vel: 1, vezes: 3 }, lerLS('lc.letreiro', {}));
+function fimLetreiro(id){
+  if (!AO.letreiro || (id && AO.letreiro.id !== id) || !AO.letreiro.vezes) return;
+  AO.letreiro = null; publicar();
+  if (UI.aba === 'avisos') col1Avisos($('#col1'));
+}
 function col1Avisos(c){
   const cron = AO.cron;
   c.innerHTML = `<div class="cab"><h2>Avisos<small>Palco, letreiro e cronômetro</small></h2></div><div class="rolar">
@@ -933,8 +943,11 @@ function col1Avisos(c){
     <div class="lin" style="margin-top:6px"><button class="bt pri" id="aEnv">Enviar ao palco</button><button class="bt" id="aLimpa">Apagar</button></div>
     <div class="lin" style="margin-top:6px">${['Repetir o coro', 'Mais uma vez', 'Faltam 5 minutos', 'Pode encerrar', 'Chamar o pastor'].map(x => `<button class="bt" data-rap="${esc(x)}" style="font-size:12px;padding:6px 9px">${esc(x)}</button>`).join('')}</div>
     <span class="rot" style="margin-top:18px">Letreiro correndo no alto do telão</span>
-    <textarea class="campo" id="aLet" style="min-height:60px" placeholder="Ex.: Estacionamento: o carro placa ABC-1234 está bloqueando a saída">${esc(AO.letreiro && AO.letreiro.texto || '')}</textarea>
-    <div class="lin" style="margin-top:6px"><select class="campo" id="aVel" style="width:auto"><option value=".6">Lento</option><option value="1" selected>Normal</option><option value="1.6">Rápido</option></select><button class="bt pri" id="aLetOn">Mostrar</button><button class="bt" id="aLetOff">Ocultar</button></div>
+    <textarea class="campo" id="aLet" style="min-height:60px" placeholder="Ex.: Estacionamento: o carro placa ABC-1234 está bloqueando a saída">${esc(AO.letreiro ? AO.letreiro.texto : (LET.texto || ''))}</textarea>
+    <div class="lin" style="margin-top:6px"><select class="campo" id="aVel" style="width:auto">${[['.6', 'Lento'], ['1', 'Normal'], ['1.6', 'Rápido']].map(([v, n]) => `<option value="${v}" ${String(LET.vel) === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <select class="campo" id="aVezes" style="width:auto">${[[1, 'Passa 1 vez'], [2, 'Passa 2 vezes'], [3, 'Passa 3 vezes'], [5, 'Passa 5 vezes'], [0, 'Sem parar']].map(([v, n]) => `<option value="${v}" ${+LET.vezes === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="lin" style="margin-top:6px"><button class="bt pri" id="aLetOn">${AO.letreiro ? '⟲ Passar de novo' : '▶ Mostrar'}</button><button class="bt ${AO.letreiro ? 'perigo' : ''}" id="aLetOff" ${AO.letreiro ? '' : 'disabled'}>■ Parar agora</button></div>
+    <p class="kbd">${AO.letreiro ? '● Letreiro no telão' + (AO.letreiro.vezes ? ` — some sozinho depois de passar ${AO.letreiro.vezes}×.` : ' — sem parar, até clicar em Parar agora.') : 'O letreiro some sozinho depois de passar as vezes escolhidas.'}</p>
     <span class="rot" style="margin-top:18px">Cronômetro do palco</span>
     <div class="lin"><button class="bt" id="aCron">${cron && cron.inicio ? '⟲ Recomeçar' : '▶ Iniciar'}</button><input class="campo" id="aMin" type="number" min="1" max="180" value="${lerLS('lc.min', 40)}" style="width:76px"><button class="bt" id="aReg">⏱ Contagem</button><button class="bt" id="aPara">■ Parar</button></div>
     <p class="kbd">${cron ? (cron.alvo ? 'Contagem regressiva ativa no palco.' : 'Cronômetro contando no palco.') : 'O cronômetro aparece no monitor de retorno (Palco).'}</p>
@@ -943,8 +956,8 @@ function col1Avisos(c){
   $('#aEnv', c).onclick = () => msg($('#aMsg', c).value.trim());
   $('#aLimpa', c).onclick = () => { $('#aMsg', c).value = ''; msg(''); };
   $$('[data-rap]', c).forEach(b => b.onclick = () => { $('#aMsg', c).value = b.dataset.rap; msg(b.dataset.rap); });
-  $('#aLetOn', c).onclick = () => { const t = $('#aLet', c).value.trim(); if (!t) return; AO.letreiro = { texto: t, vel: +$('#aVel', c).value }; publicar(); };
-  $('#aLetOff', c).onclick = () => { AO.letreiro = null; publicar(); };
+  $('#aLetOn', c).onclick = () => { const t = $('#aLet', c).value.trim(); if (!t) return aviso('Escreva o texto do letreiro.'); LET.vel = +$('#aVel', c).value; LET.vezes = +$('#aVezes', c).value; LET.texto = t; gravarLS('lc.letreiro', LET); AO.letreiro = { texto: t, vel: LET.vel, vezes: LET.vezes, id: Date.now() }; publicar(); col1Avisos(c); };
+  $('#aLetOff', c).onclick = () => { AO.letreiro = null; publicar(); col1Avisos(c); };
   $('#aCron', c).onclick = () => { AO.cron = { inicio: Date.now() }; publicar(); col1Avisos(c); };
   $('#aReg', c).onclick = () => { const m = +$('#aMin', c).value || 5; gravarLS('lc.min', m); AO.cron = { alvo: Date.now() + m * 60000 }; publicar(); col1Avisos(c); };
   $('#aPara', c).onclick = () => { AO.cron = null; publicar(); col1Avisos(c); };
@@ -1121,6 +1134,7 @@ $('#bSync').onclick = () => sincronizar(true);
 
 /* ---------- controles ---------- */
 $('#bProx').onclick = () => avancar(1); $('#bAnt').onclick = () => avancar(-1);
+$('#bLetPara').onclick = () => { AO.letreiro = null; publicar(); if (UI.aba === 'avisos') col1Avisos($('#col1')); };
 $('#bPreto').onclick = () => alternar('blackout'); $('#bLimpo').onclick = () => alternar('limpo'); $('#bTirar').onclick = tirar;
 let tocando = true;
 $('#vPlay').onclick = () => { tocando = !tocando; cmdVideo(tocando ? 'play' : 'pause'); $('#vPlay').textContent = tocando ? '❚❚ Pausar' : '▶ Tocar'; };

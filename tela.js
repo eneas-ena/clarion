@@ -6,7 +6,7 @@
 // ============================================================
 (function () {
   'use strict';
-  const VERSAO = '0.1.2';
+  const VERSAO = '0.1.3';
   const SUPA_URL = 'https://ghjbljypxksubmcsvaig.supabase.co';
   const SUPA_KEY = 'sb_publishable_qXCYqg1WdmelY9D1mptZXg_U8NdoKby';
 
@@ -114,7 +114,7 @@
 .lc-rod{font-size:calc(var(--tr2)*1cqh);opacity:.85;font-weight:600;letter-spacing:.02em}
 .lc-letreiro{top:0;bottom:auto;height:7.5cqh;background:linear-gradient(90deg,#b4231fee,#d2561cee);display:flex;align-items:center;overflow:hidden;z-index:5;transition:transform .5s;font:700 4cqh Montserrat,system-ui,sans-serif;color:#fff}
 .lc-letreiro.oculto{transform:translateY(-110%)}
-.lc-letreiro span{display:inline-block;white-space:nowrap;padding-left:100%;animation:lcCorre var(--dur,20s) linear infinite}
+.lc-letreiro span{display:inline-block;white-space:nowrap;padding-left:100%}
 @keyframes lcCorre{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .lc-preto{background:#000;opacity:0;pointer-events:none;transition:opacity .45s;z-index:9}
 .lc-preto.on{opacity:1}
@@ -128,7 +128,7 @@
 
   // ---------------- montar uma tela ----------------
   // modo: 'telao' | 'preview' | 'obs' | 'miniatura'
-  function montar(alvo, modo = 'telao') {
+  function montar(alvo, modo = 'telao', opcoes = {}) {
     injetarCSS(); carregarFontes();
     alvo.classList.add('lc-tela'); if (modo === 'obs') alvo.classList.add('obs');
     alvo.innerHTML = '<div class="lc-fundos"></div><div class="lc-esc"></div><div class="lc-midia" style="opacity:0"></div><div class="lc-pagina" style="opacity:0"></div><div class="lc-textos"></div><div class="lc-letreiro oculto"><span></span></div><div class="lc-preto"></div>';
@@ -225,13 +225,19 @@
       elPag.appendChild(f); elPag.style.opacity = '1'; elPag.style.pointerEvents = modo === 'telao' ? 'auto' : 'none';
     }
 
+    // letreiro: passa N vezes (ou sem parar) e some sozinho; avisa quem montou a tela
     function pintarLetreiro(l) {
-      const chave = l && l.texto ? l.texto + '|' + (l.vel || 1) : '';
+      const chave = l && l.texto ? (l.id || '') + '|' + l.texto + '|' + (l.vel || 1) + '|' + (l.vezes ?? 0) : '';
       if (chave === chaveLet) return; chaveLet = chave;
-      if (!chave || modo === 'obs') { elLet.classList.add('oculto'); return; }
-      const sp = elLet.querySelector('span'); sp.textContent = l.texto;
-      sp.style.setProperty('--dur', Math.max(8, (l.texto.length * 0.22) / (l.vel || 1)) + 's');
-      sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = '';
+      const sp = elLet.querySelector('span');
+      if (!chave || modo === 'obs') { elLet.classList.add('oculto'); setTimeout(() => { if (!chaveLet) sp.style.animation = 'none'; }, 600); return; }
+      sp.textContent = l.texto;
+      sp.style.animation = 'none'; void sp.offsetWidth;
+      // velocidade constante: atravessa a largura da tela em ~7 s (normal)
+      const largura = elLet.clientWidth || 1, distancia = sp.offsetWidth || largura;
+      const dur = Math.max(4, distancia / (largura / 7) / (l.vel || 1));
+      sp.style.animation = `lcCorre ${dur.toFixed(2)}s linear ${l.vezes ? l.vezes : 'infinite'}`;
+      sp.onanimationend = () => { if (chaveLet !== chave) return; elLet.classList.add('oculto'); opcoes.aoFimLetreiro && opcoes.aoFimLetreiro(l.id); };
       elLet.classList.remove('oculto');
     }
 

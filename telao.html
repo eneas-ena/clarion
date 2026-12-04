@@ -26,14 +26,15 @@ body:not(.ocioso) #estado{opacity:1}
 <script>
 (function(){
   const T = ClarionTela, sala = T.salaDaPagina();
-  const tela = T.montar(document.getElementById('tela'), 'telao');
+  let lig = null;
+  const tela = T.montar(document.getElementById('tela'), 'telao', { aoFimLetreiro: id => lig && lig.enviar({ t: 'letreiroFim', id }) });
   let est = null;
   try { est = JSON.parse(localStorage.getItem('lc.telao.ultimo') || 'null'); } catch {}
   if (est) tela.aplicar(est);
   const estado = document.getElementById('estado');
   function mostrarStatus(s){ estado.textContent = 'Clarion v' + T.VERSAO + (sala ? ' · sala ' + sala + (s === 'ok' ? ' · conectado' : ' · conectando…') : ' · só este computador'); }
   mostrarStatus('off');
-  const lig = T.ligar({ sala, papel: 'telao', aoStatus: mostrarStatus, aoReceber(m){
+  lig = T.ligar({ sala, papel: 'telao', aoStatus: mostrarStatus, aoReceber(m){
     if (m.t === 'estado' && m.estado && (!est || (m.estado.seq || 0) >= (est.seq || 0))){
       est = m.estado; tela.aplicar(est);
       try { localStorage.setItem('lc.telao.ultimo', JSON.stringify(est)); } catch {}
