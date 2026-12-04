@@ -192,6 +192,7 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
     <button data-aba="midia">Mídia</button>
     <button data-aba="temas">Temas</button>
     <button data-aba="avisos">Avisos</button>
+    <button data-aba="sermao">Sermão</button>
   </nav>
   <div class="dir">
     <button class="sala" id="bSala" title="Sala que liga os aparelhos"><span class="pt" id="ptSala"></span><span class="tx" id="txSala">sala —</span></button>
@@ -242,7 +243,7 @@ input[type=color]{width:40px;height:30px;border:1px solid var(--borda);border-ra
 <script src="tela.js"></script>
 <script>
 'use strict';
-const VERSAO = '0.1.1';
+const VERSAO = '0.1.2';
 const T = ClarionTela;
 const SUPA_URL = T.SUPA_URL, SUPA_KEY = T.SUPA_KEY;
 
@@ -477,12 +478,13 @@ function aprDoItem(it, culto, pos){
   if (it.tipo === 'musica'){ const m = ITENS[it.id]; a = m && !m.apagado ? aprMusica(m) : { titulo: 'Música apagada', slides: [] }; }
   else if (it.tipo === 'midia'){ const m = ITENS[it.id]; a = m && !m.apagado ? aprMidia(m) : { titulo: 'Mídia apagada', slides: [] }; }
   else if (it.tipo === 'biblia'){ a = { tipo: 'biblia', titulo: nomeRef(it.livro, it.cap, it.a, it.b), sub: it.sigla || '', slides: slidesDaBiblia(it.livro, it.cap, it.versos || [], it.sigla) }; }
+  else if (it.tipo === 'pagina'){ a = aprPagina(it.titulo, it.url); }
   else if (it.tipo === 'texto'){ a = { tipo: 'texto', titulo: it.titulo || 'Texto', sub: 'Texto livre', slides: slidesDoTexto(it.texto) }; }
   a = a || { titulo: '?', slides: [] };
   return Object.assign(a, { chave: `culto:${culto.id}:${pos}:${a.chave || ''}`, culto: { id: culto.id, pos } });
 }
-const tituloItem = it => it.tipo === 'musica' ? ((ITENS[it.id] && ITENS[it.id].dados.titulo) || 'Música apagada') : it.tipo === 'midia' ? ((ITENS[it.id] && ITENS[it.id].dados.nome) || 'Mídia apagada') : it.tipo === 'biblia' ? nomeRef(it.livro, it.cap, it.a, it.b) : (it.titulo || 'Texto');
-const iconeItem = t => ({ musica: '♪', biblia: '📖', midia: '🖼', texto: '✎' }[t] || '•');
+const tituloItem = it => it.tipo === 'musica' ? ((ITENS[it.id] && ITENS[it.id].dados.titulo) || 'Música apagada') : it.tipo === 'midia' ? ((ITENS[it.id] && ITENS[it.id].dados.nome) || 'Mídia apagada') : it.tipo === 'biblia' ? nomeRef(it.livro, it.cap, it.a, it.b) : (it.titulo || (it.tipo === 'pagina' ? 'Sermão' : 'Texto'));
+const iconeItem = t => ({ musica: '♪', biblia: '📖', midia: '🖼', texto: '✎', pagina: '🌐' }[t] || '•');
 
 /* ===================== ao vivo ===================== */
 let AO = lerLS('lc.aovivo', null) || { seq: 0, atual: null, blackout: false, limpo: false, tema: null, aviso: null, letreiro: null, cron: null, proximo: null };
@@ -503,7 +505,7 @@ function proximaApresentacao(a, passo){
 }
 function textoProximo(){
   const a = AO.atual; if (!a) return '';
-  if (a.idx < a.slides.length - 1){ const s = a.slides[a.idx + 1]; return s.tipo === 'midia' ? '▶ ' + (s.midia.nome || 'Mídia') : s.texto; }
+  if (a.idx < a.slides.length - 1){ const s = a.slides[a.idx + 1]; return s.tipo === 'midia' ? '▶ ' + (s.midia.nome || 'Mídia') : s.tipo === 'pagina' ? '🌐 ' + (s.rotulo || 'Página') : s.texto; }
   const p = proximaApresentacao(a, 1); return p ? '▶ Próximo item: ' + p.titulo : '';
 }
 function publicar(){
@@ -518,7 +520,7 @@ function projetar(a, idx){
   if (!a || !a.slides || !a.slides[idx]) return;
   const nova = !AO.atual || AO.atual.chave !== a.chave;
   AO.atual = { chave: a.chave, tipo: a.tipo, titulo: a.titulo, ref: a.ref || null, temaId: a.temaId || null, culto: a.culto || null,
-    slides: a.slides.map(s => ({ tipo: s.tipo, texto: s.texto, rotulo: s.rotulo, rodape: s.rodape, midia: s.midia })), idx, vez: Date.now() };
+    slides: a.slides.map(s => ({ tipo: s.tipo, texto: s.texto, rotulo: s.rotulo, rodape: s.rodape, midia: s.midia, url: s.url })), idx, vez: Date.now() };
   AO.blackout = false; AO.limpo = false;
   if (nova && a.tipo === 'musica') registrarExecucao(a.ref);
   publicar();
@@ -592,7 +594,7 @@ $('#menuLista').onclick = () => document.body.classList.toggle('lista');
 
 function pintarCol1(){
   const c = $('#col1');
-  ({ culto: col1Culto, letras: col1Letras, biblia: col1Biblia, midia: col1Midia, temas: col1Temas, avisos: col1Avisos })[UI.aba](c);
+  ({ culto: col1Culto, letras: col1Letras, biblia: col1Biblia, midia: col1Midia, temas: col1Temas, avisos: col1Avisos, sermao: col1Sermao })[UI.aba](c);
   marcarVivo();
 }
 function pintarCol2(){
@@ -601,7 +603,7 @@ function pintarCol2(){
   if (UI.aba === 'avisos') return col2Texto(c);
   const a = UI.sel;
   if (!a){
-    const dica = { culto: 'Escolha um item da programação.', letras: 'Escolha uma música na lista.', biblia: 'Digite uma referência ou escolha livro e capítulo.', midia: 'Envie ou escolha uma imagem ou vídeo.' }[UI.aba];
+    const dica = { culto: 'Escolha um item da programação.', letras: 'Escolha uma música na lista.', biblia: 'Digite uma referência ou escolha livro e capítulo.', midia: 'Envie ou escolha uma imagem ou vídeo.', sermao: 'Cole o link ou o código do projetor do Pregador Visual.' }[UI.aba];
     c.innerHTML = `<div class="cab"><h2>Slides</h2></div><div class="vazio"><b>Nada selecionado</b>${dica}</div>`; return;
   }
   const acoes = [];
@@ -610,7 +612,7 @@ function pintarCol2(){
   if (UI.aba !== 'culto') acoes.push('<button class="bt" id="c2Culto">＋ Culto</button>');
   if (UI.aba === 'midia') acoes.push('<button class="bt perigo" id="c2Apagar">Apagar</button>');
   c.innerHTML = `<div class="cab"><h2>${esc(a.titulo)}<small>${esc(a.sub || '')} · ${a.slides.length} slide${a.slides.length === 1 ? '' : 's'}</small></h2>${acoes.join('')}</div>
-    <div class="rolar"><div id="slides">${a.slides.map((s, i) => `<div class="sl ${/coro|refr/i.test(s.rotulo) ? 'coro' : ''} ${s.fora ? 'fora' : ''}" data-i="${i}"><div class="r"><span>${i + 1}${s.rotulo ? ' · ' + esc(s.rotulo) : ''}</span></div>${s.tipo === 'midia' ? `<div class="th" style="background-image:url('${s.thumb || ''}')"></div>` : esc(s.texto)}</div>`).join('') || '<div class="vazio">Sem slides. ' + (a.tipo === 'musica' ? 'Edite a música e cole a letra.' : '') + '</div>'}</div></div>`;
+    <div class="rolar"><div id="slides">${a.slides.map((s, i) => `<div class="sl ${/coro|refr/i.test(s.rotulo) ? 'coro' : ''} ${s.fora ? 'fora' : ''}" data-i="${i}"><div class="r"><span>${i + 1}${s.rotulo ? ' · ' + esc(s.rotulo) : ''}</span></div>${s.tipo === 'midia' ? `<div class="th" style="background-image:url('${s.thumb || ''}')"></div>` : s.tipo === 'pagina' ? `<div class="th" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#cfd6ea;font-size:12px;text-align:center;padding:10px"><b style="font-size:26px">🌐</b>Telão mostra a página do projetor<br><span style="opacity:.6;word-break:break-all">${esc(s.url)}</span></div>` : esc(s.texto)}</div>`).join('') || '<div class="vazio">Sem slides. ' + (a.tipo === 'musica' ? 'Edite a música e cole a letra.' : '') + '</div>'}</div></div>`;
   $$('#slides .sl', c).forEach(el => el.onclick = () => projetar(UI.sel, +el.dataset.i));
   const ed = $('#c2Edit', c); if (ed) ed.onclick = () => editarMusica(ITENS[a.ref]);
   const cu = $('#c2Culto', c); if (cu) cu.onclick = () => adicionarAoCulto(itemDaSelecao());
@@ -622,6 +624,7 @@ function itemDaSelecao(){
   if (a.tipo === 'musica') return { tipo: 'musica', id: a.ref };
   if (a.tipo === 'midia') return { tipo: 'midia', id: a.ref };
   if (a.tipo === 'biblia') return Object.assign({ tipo: 'biblia' }, a.biblia);
+  if (a.tipo === 'pagina') return { tipo: 'pagina', titulo: a.titulo, url: a.slides[0].url };
   return null;
 }
 
@@ -638,7 +641,7 @@ function col1Culto(c){
     <div class="rolar" id="cLista">${itens.map((it, i) => `<div class="item ${UI.cultoPos === i ? 'sel' : ''}" data-i="${i}" data-chave="culto:${cu.id}:${i}:"><div class="mini">${iconeItem(it.tipo)}</div><div class="tx"><b>${esc(tituloItem(it))}</b><small>${esc({ musica: (ITENS[it.id] && ITENS[it.id].dados.autor) || 'Música', biblia: 'Leitura bíblica' + (it.sigla ? ' · ' + it.sigla : ''), midia: 'Mídia', texto: 'Texto / aviso' }[it.tipo])}</small></div>
       <div class="acoes"><button data-m="-1" title="Subir">▲</button><button data-m="1" title="Descer">▼</button><button data-x title="Tirar do culto">✕</button></div></div>`).join('') || '<div class="vazio">Programação vazia. Use os botões abaixo.</div>'}</div>
     <div style="padding:10px 12px 12px;border-top:1px solid var(--borda)" class="lin"><span class="kbd" style="width:100%">Adicionar:</span>
-      <button class="bt" data-add="musica">♪ Música</button><button class="bt" data-add="biblia">📖 Bíblia</button><button class="bt" data-add="midia">🖼 Mídia</button><button class="bt" data-add="texto">✎ Texto</button></div>`;
+      <button class="bt" data-add="musica">♪ Música</button><button class="bt" data-add="biblia">📖 Bíblia</button><button class="bt" data-add="midia">🖼 Mídia</button><button class="bt" data-add="texto">✎ Texto</button><button class="bt" data-add="pagina">🌐 Sermão</button></div>`;
   $('#cNovo', c).onclick = novoCulto; $('#cMenu', c).onclick = () => editarCulto(cu);
   $('#cSel', c).onchange = e => { UI.cultoId = e.target.value; gravarLS('lc.culto', UI.cultoId); UI.cultoPos = null; UI.sel = null; pintarTudo(); };
   $$('#cLista .item', c).forEach(el => {
@@ -702,6 +705,10 @@ function escolherParaCulto(tipo){
     abrirModal(`<div class="cab"><h2>Texto / aviso</h2></div><div class="corpo"><label class="rot">Título (só para a lista)</label><input class="campo" id="mTit" placeholder="Ex.: Avisos da semana"><label class="rot">Texto — deixe uma linha em branco entre um slide e outro</label><textarea class="campo" id="mTx" style="min-height:200px"></textarea></div><div class="pe"><button class="bt" data-f>Cancelar</button><button class="bt pri" id="mOk">Adicionar</button></div>`, c => {
       $('#mOk', c).onclick = () => { const tx = $('#mTx', c).value.trim(); if (!tx) return aviso('Escreva o texto.'); adicionarAoCulto({ tipo: 'texto', titulo: $('#mTit', c).value.trim() || tx.split('\n')[0].slice(0, 40), texto: tx }); fecharModal(); };
     });
+  } else if (tipo === 'pagina'){
+    const u = cfg().pvLink;
+    if (!u){ aviso('Primeiro informe o link ou o código do Pregador Visual na aba Sermão.', 6000); UI.aba = 'sermao'; pintarTudo(); return; }
+    adicionarAoCulto({ tipo: 'pagina', titulo: 'Sermão · Pregador Visual', url: u });
   } else if (tipo === 'biblia'){
     abrirModal(`<div class="cab"><h2>Leitura bíblica</h2></div><div class="corpo">
       ${SIGLAS.length ? `<div class="lin"><input class="campo" id="mRef" placeholder="Ex.: Jo 3.16-21 ou Sl 23" style="flex:1"><select class="campo" id="mSig" style="width:auto">${SIGLAS.map(s => `<option ${s === LOCAL.sigla ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div><div id="mPrev" class="kbd" style="margin-top:12px;white-space:pre-line;max-height:300px;overflow:auto"></div>`
@@ -957,6 +964,32 @@ function col2Texto(c){
   };
   $('#xTit', c).oninput = pintar; $('#xTx', c).oninput = pintar; pintar();
   $('#xCulto', c).onclick = () => { if (!UI.texto.texto.trim()) return aviso('Escreva o texto.'); adicionarAoCulto({ tipo: 'texto', titulo: UI.texto.titulo || UI.texto.texto.trim().split('\n')[0].slice(0, 40), texto: UI.texto.texto }); };
+}
+
+/* ---------- sermão (Pregador Visual) ---------- */
+const PV_BASE = 'https://eneas-ena.github.io/pregador-visual/projetor.html';
+function linkPV(v){
+  v = String(v || '').trim(); if (!v) return null;
+  if (/^https?:\/\//i.test(v)) return v;
+  const c = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return c.length === 6 ? PV_BASE + '?codigo=' + c : null;
+}
+const aprPagina = (titulo, url) => ({ chave: 'pagina:' + url, tipo: 'pagina', titulo: titulo || 'Sermão · Pregador Visual', sub: 'Slides do sermão', slides: [{ tipo: 'pagina', texto: '', rotulo: titulo || 'Sermão · Pregador Visual', url }] });
+function col1Sermao(c){
+  const u = cfg().pvLink || '', cod = (u.match(/codigo=([A-Za-z0-9]{6})/) || [])[1] || '';
+  c.innerHTML = `<div class="cab"><h2>Sermão<small>Slides do Pregador Visual no telão</small></h2></div><div class="rolar">
+    <span class="rot">Código do projetor (6 letras) ou o link completo do projetor.html</span>
+    <input class="campo" id="sLink" value="${esc(cod || u)}" placeholder="Ex.: K7Q2MD" style="font-weight:700;letter-spacing:.12em">
+    <div class="lin" style="margin-top:8px"><button class="bt pri" id="sProj">▶ Projetar o sermão</button><button class="bt" id="sCulto">＋ Culto</button></div>
+    <p class="kbd" id="sUrl" style="word-break:break-all">${u ? esc(u) : ''}</p>
+    <span class="rot" style="margin-top:16px">Como funciona</span>
+    <p class="kbd" style="line-height:1.55">1. No iPad, abra o sermão no Pregador Visual e veja o código de projeção (6 letras).<br>2. Digite o código aqui e toque em <b>Projetar o sermão</b>.<br>3. O telão passa a mostrar os slides que o senhor troca no iPad, como hoje no projetor.html.<br>4. Para voltar às letras, é só clicar num slide de música ou em <b>✕ Tirar</b>.<br><br>O código fica guardado: nos próximos cultos basta clicar em Projetar. Use <b>＋ Culto</b> para deixar o sermão na ordem da programação.</p>
+  </div>`;
+  const ler = () => { const l = linkPV($('#sLink', c).value); if (!l){ aviso('Digite o código de 6 letras ou o link do projetor.'); return null; } if (l !== cfg().pvLink){ mudarCfg({ pvLink: l }); $('#sUrl', c).textContent = l; } UI.sel = aprPagina(null, l); pintarCol2(); return l; };
+  $('#sLink', c).onchange = ler;
+  $('#sProj', c).onclick = () => { const l = ler(); if (l) projetar(UI.sel, 0); };
+  $('#sCulto', c).onclick = () => { const l = ler(); if (l) adicionarAoCulto({ tipo: 'pagina', titulo: 'Sermão · Pregador Visual', url: l }); };
+  if (u && (!UI.sel || UI.sel.tipo !== 'pagina')){ UI.sel = aprPagina(null, u); setTimeout(pintarCol2, 0); }
 }
 
 /* ---------- modal ---------- */

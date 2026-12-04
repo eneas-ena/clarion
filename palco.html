@@ -54,6 +54,7 @@ footer small{display:block;font-size:2.4cqh;color:#7f8db0;font-weight:700;letter
     if (est && est.blackout){ el.className = 'preto'; d.textContent = '■ TELA PRETA'; }
     else if (!s){ el.className = 'vazio'; d.textContent = 'Nada no telão'; }
     else if (s.tipo === 'midia'){ d.textContent = '▶ ' + (s.midia && s.midia.nome || 'Mídia'); }
+    else if (s.tipo === 'pagina'){ d.textContent = '🌐 ' + (s.rotulo || 'Slides do sermão'); }
     else d.textContent = s.texto + (s.rodape ? '\n— ' + s.rodape : '');
     const n = (d.textContent || '').length; d.style.setProperty('--t', n > 260 ? '5cqh' : n > 160 ? '6.4cqh' : '8cqh');
     $('prox').textContent = est && est.proximo ? est.proximo : '—';

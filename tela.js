@@ -6,7 +6,7 @@
 // ============================================================
 (function () {
   'use strict';
-  const VERSAO = '0.1.1';
+  const VERSAO = '0.1.2';
   const SUPA_URL = 'https://ghjbljypxksubmcsvaig.supabase.co';
   const SUPA_KEY = 'sb_publishable_qXCYqg1WdmelY9D1mptZXg_U8NdoKby';
 
@@ -105,6 +105,7 @@
 .lc-esc{background:#000;pointer-events:none;transition:opacity .6s}
 .lc-midia{display:flex;align-items:center;justify-content:center;background:#000;transition:opacity .5s}
 .lc-midia img,.lc-midia video{width:100%;height:100%;object-fit:contain}
+.lc-pagina{background:#000;transition:opacity .5s;pointer-events:none}
 .lc-txt{display:flex;flex-direction:column;padding:calc(var(--m)*1cqw);transition:opacity var(--tr) ease}
 .lc-txt.topo{justify-content:flex-start}.lc-txt.centro{justify-content:center}.lc-txt.base{justify-content:flex-end}
 .lc-bloco{align-self:stretch;display:flex;flex-direction:column;gap:1.6cqh;border-radius:1.6cqh;max-height:100%}
@@ -130,10 +131,10 @@
   function montar(alvo, modo = 'telao') {
     injetarCSS(); carregarFontes();
     alvo.classList.add('lc-tela'); if (modo === 'obs') alvo.classList.add('obs');
-    alvo.innerHTML = '<div class="lc-fundos"></div><div class="lc-esc"></div><div class="lc-midia" style="opacity:0"></div><div class="lc-textos"></div><div class="lc-letreiro oculto"><span></span></div><div class="lc-preto"></div>';
+    alvo.innerHTML = '<div class="lc-fundos"></div><div class="lc-esc"></div><div class="lc-midia" style="opacity:0"></div><div class="lc-pagina" style="opacity:0"></div><div class="lc-textos"></div><div class="lc-letreiro oculto"><span></span></div><div class="lc-preto"></div>';
     const $ = s => alvo.querySelector(s);
-    const elFundos = $('.lc-fundos'), elEsc = $('.lc-esc'), elMidia = $('.lc-midia'), elTextos = $('.lc-textos'), elLet = $('.lc-letreiro'), elPreto = $('.lc-preto');
-    let chaveFundo = null, chaveTexto = null, chaveMidia = null, chaveLet = null, video = null;
+    const elFundos = $('.lc-fundos'), elEsc = $('.lc-esc'), elMidia = $('.lc-midia'), elPag = $('.lc-pagina'), elTextos = $('.lc-textos'), elLet = $('.lc-letreiro'), elPreto = $('.lc-preto');
+    let chavePag = '', chaveFundo = null, chaveTexto = null, chaveMidia = null, chaveLet = null, video = null;
     const mudo = modo !== 'telao';
 
     async function pintarFundo(f) {
@@ -211,6 +212,19 @@
       elMidia.style.opacity = '1';
     }
 
+    // página externa (ex.: projetor do Pregador Visual) ocupando o telão
+    function pintarPagina(url) {
+      if (modo === 'obs') url = null;
+      const chave = url || '';
+      if (chave === chavePag) return; chavePag = chave;
+      if (!url) { elPag.style.opacity = '0'; elPag.style.pointerEvents = 'none'; setTimeout(() => { if (!chavePag) elPag.innerHTML = ''; }, 500); return; }
+      elPag.innerHTML = '';
+      const f = document.createElement('iframe'); f.src = url; f.allow = 'fullscreen; autoplay';
+      f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000';
+      if (modo !== 'telao') f.style.pointerEvents = 'none';
+      elPag.appendChild(f); elPag.style.opacity = '1'; elPag.style.pointerEvents = modo === 'telao' ? 'auto' : 'none';
+    }
+
     function pintarLetreiro(l) {
       const chave = l && l.texto ? l.texto + '|' + (l.vel || 1) : '';
       if (chave === chaveLet) return; chaveLet = chave;
@@ -229,6 +243,7 @@
       pintarFundo(t.fundo);
       elEsc.style.opacity = modo === 'obs' ? '0' : String(t.escurecer || 0);
       pintarMidia(slide && slide.tipo === 'midia' ? Object.assign({ vez: atual.vez }, slide.midia) : null);
+      pintarPagina(slide && slide.tipo === 'pagina' ? slide.url : null);
       // no OBS, "tela preta" só esconde o texto (o fundo continua transparente)
       pintarTexto(slide, t, ultimo.limpo || (modo === 'obs' && ultimo.blackout));
       pintarLetreiro(ultimo.letreiro);
